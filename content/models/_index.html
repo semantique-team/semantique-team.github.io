@@ -11,21 +11,27 @@
     <meta property="og:title" content="Models — Semantique" />
     <meta property="og:description" content="The models the Semantique lab is building: the ANT decision models and the Moth speech-to-text family, with 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB." />
     <meta property="og:site_name" content="Semantique" />
+    <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/models/models.css" />
-    <title>Models — Semantique</title>
     <script>document.documentElement.classList.add('js')</script>
+    <script src="/site-nav.js" defer></script>
+    <title>Models — Semantique</title>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
       <a class="brand" href="/" aria-label="Semantique home">
         <img src="/logo.svg" alt="Semantique" />
       </a>
-      <nav aria-label="Site navigation">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-open">Menu</span>
+        <span class="nav-toggle-close">Close</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/">Lab</a>
-        <a href="/articles/">Articles</a>
         <a href="/models/" aria-current="page">Models</a>
+        <a href="/articles/">Articles</a>
       </nav>
     </header>
 
@@ -46,13 +52,55 @@
         </div>
 
         <figure class="shot-figure" data-reveal style="--reveal-delay: 130ms">
-          <div class="shot shot--panel">
-            <img
-              src="/img/playground.png"
-              width="1908"
-              height="988"
-              alt="The output panel of the Semantique Playground: six candidate departments with their calibrated probabilities, and an escalate verdict for the billing team."
-            />
+          <div class="decision">
+            <div class="decision-head">
+              <span class="decision-model">ANT 4B</span>
+              <span class="decision-ready">ready</span>
+            </div>
+            <p class="decision-question">Which department should handle this case?</p>
+            <p class="decision-input">
+              Customer has been charged twice for the same invoice. Refund requested.
+            </p>
+            <ul class="decision-candidates">
+              <li>
+                <span class="candidate-name">Billing team</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 43.9%"></span></span>
+                <span class="candidate-value">43.9%</span>
+              </li>
+              <li>
+                <span class="candidate-name">Engineering support</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 36%"></span></span>
+                <span class="candidate-value">36.0%</span>
+              </li>
+              <li>
+                <span class="candidate-name">CS team</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 8%"></span></span>
+                <span class="candidate-value">8.0%</span>
+              </li>
+              <li>
+                <span class="candidate-name">Sales team</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 6.4%"></span></span>
+                <span class="candidate-value">6.4%</span>
+              </li>
+              <li>
+                <span class="candidate-name">InfoSec</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 3.4%"></span></span>
+                <span class="candidate-value">3.4%</span>
+              </li>
+              <li>
+                <span class="candidate-name">Counsel</span>
+                <span class="candidate-bar"><span class="candidate-fill" style="width: 2.3%"></span></span>
+                <span class="candidate-value">2.3%</span>
+              </li>
+            </ul>
+            <div class="decision-verdict">
+              <span class="verdict-label">Billing team</span>
+              <span class="verdict-action">escalate</span>
+            </div>
+            <p class="decision-note">
+              The label matches, but the margin over engineering support is too narrow
+              to act on, so the policy hands it back.
+            </p>
           </div>
           <figcaption>
             The Semantique Playground, serving ANT-4B.
@@ -68,6 +116,8 @@
             class="tab is-active"
             type="button"
             role="tab"
+            id="family-tab-decision"
+            aria-controls="family-list-decision"
             aria-selected="true"
             data-family="decision"
           >
@@ -77,6 +127,8 @@
             class="tab"
             type="button"
             role="tab"
+            id="family-tab-stt"
+            aria-controls="family-list-stt"
             aria-selected="false"
             data-family="stt"
           >
@@ -84,13 +136,13 @@
           </button>
         </div>
 
-        <div class="family-list is-active" data-family-list="decision">
+        <div class="family-list is-active" id="family-list-decision" role="tabpanel" aria-labelledby="family-tab-decision" data-family-list="decision">
           <div class="family-rows">
 {{cards}}
           </div>
         </div>
 
-        <div class="family-list" data-family-list="stt">
+        <div class="family-list" id="family-list-stt" role="tabpanel" aria-labelledby="family-tab-stt" data-family-list="stt">
           <div class="family-rows">
 {{stt_cards}}
           </div>

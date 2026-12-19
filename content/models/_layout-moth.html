@@ -11,21 +11,27 @@
     <meta property="og:title" content="Moth — Semantique" />
     <meta property="og:description" content="The Moth family: two Italian + English code-switching speech-to-text models from Semantique. Moth 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB, both running in a browser tab on CPU." />
     <meta property="og:site_name" content="Semantique" />
+    <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/models/models.css" />
     <title>Moth — Semantique</title>
     <script>document.documentElement.classList.add('js')</script>
+    <script src="/site-nav.js" defer></script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
       <a class="brand" href="/" aria-label="Semantique home">
         <img src="/logo.svg" alt="Semantique" />
       </a>
-      <nav aria-label="Site navigation">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-open">Menu</span>
+        <span class="nav-toggle-close">Close</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/">Lab</a>
-        <a href="/articles/">Articles</a>
         <a href="/models/" aria-current="page">Models</a>
+        <a href="/articles/">Articles</a>
       </nav>
     </header>
 

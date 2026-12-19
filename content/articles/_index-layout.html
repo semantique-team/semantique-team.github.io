@@ -5,24 +5,39 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#17191b" />
+    <meta name="theme-color" content="#0c0d0b" />
     <meta name="description" content="Every article from Semantique, an AI engineering lab." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Articles — Semantique" />
     <meta property="og:description" content="Every article from Semantique, an AI engineering lab." />
     <meta property="og:site_name" content="Semantique" />
+    <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/articles/article.css" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="/site-nav.js" defer></script>
     <title>Articles — Semantique</title>
   </head>
   <body>
-    <header class="article-header">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
       <a class="brand" href="/" aria-label="Semantique home">
         <img src="/logo.svg" alt="Semantique" />
       </a>
-      <a href="/">← Home</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-open">Menu</span>
+        <span class="nav-toggle-close">Close</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/">Lab</a>
+        <a href="/models/">Models</a>
+        <a href="/articles/" aria-current="page">Articles</a>
+      </nav>
     </header>
 
-    <main class="shell shell--wide article">
+    <main class="shell shell--wide article" id="main">
+      <p class="page-back"><a href="/">← Home</a></p>
+
       <p class="eyebrow"><span class="slash">//</span> Notes from the lab</p>
 
       <h1>Articles</h1>
@@ -36,10 +51,10 @@
       </div>
     </main>
 
-    <footer class="shell shell--wide article-footer">
+    <footer class="site-footer shell shell--wide article-footer">
       <a class="footer-brand" href="/">semantique.</a>
       <span>AI engineering lab</span>
-      <a href="/">← Back to home</a>
+      <a class="footer-back" href="/">← Back to home</a>
     </footer>
   </body>
 </html>

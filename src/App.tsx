@@ -1,4 +1,7 @@
+import { useEffect, useRef, useState } from 'react'
 import { articles } from './articles.generated'
+import BlurText from './components/BlurText'
+import { TextRoll } from './components/TextRoll'
 
 const people = [
   {
@@ -26,22 +29,74 @@ function App() {
   // at /articles/ (generated from content/articles/*.md).
   const latestArticle = articles[0]
 
+  const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 761px)')
+    const onBreakpoint = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false)
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    desktop.addEventListener('change', onBreakpoint)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+      desktop.removeEventListener('change', onBreakpoint)
+    }
+  }, [menuOpen])
+
+  const closeMenu = () => setMenuOpen(false)
+
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
 
-      <header className="site-header">
+      <header ref={headerRef} className={`site-header${menuOpen ? ' nav-open' : ''}`}>
         <a className="brand" href="#top" aria-label="Semantique home">
           <img src="/logo.svg" alt="Semantique" />
         </a>
 
-        <nav aria-label="Main navigation">
-          <a href="#lab">Lab</a>
-          <a href="/models/">Models</a>
-          <a href="#about">About</a>
-          <a href="/articles/">Articles</a>
+        <button
+          ref={toggleRef}
+          className="nav-toggle"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="site-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="nav-toggle-open">Menu</span>
+          <span className="nav-toggle-close">Close</span>
+        </button>
+
+        <nav id="site-nav" className="site-nav" aria-label="Main navigation">
+          <a href="/" aria-current="page" onClick={closeMenu}>
+            Lab
+          </a>
+          <a href="/models/" onClick={closeMenu}>
+            Models
+          </a>
+          <a href="/articles/" onClick={closeMenu}>
+            Articles
+          </a>
         </nav>
       </header>
 
@@ -52,16 +107,21 @@ function App() {
             <h1 id="hero-title">
               Creative uses of language models, <em>for real problems.</em>
             </h1>
-            <p className="hero-description">
-              Semantique is a small lab exploring how large language models can be
-              applied to practical problems in new ways.
-            </p>
+            <BlurText
+              className="hero-description"
+              text="Semantique is a small lab exploring how large language models can be applied to practical problems in new ways."
+              animateBy="words"
+              direction="top"
+              delay={90}
+              stepDuration={0.32}
+              threshold={0.1}
+            />
             <a className="text-link" href="#lab">
               Explore the lab <ArrowIcon />
             </a>
           </div>
 
-          <div className="hero-panel" aria-label="Current experiment: System 1 models">
+          <div className="hero-panel on-ink" aria-label="Current experiment: System 1 models">
             <div className="panel-topline">
               <span>Semantique / Lab notes</span>
               <span className="panel-index">01</span>
@@ -202,7 +262,9 @@ function App() {
       </main>
 
       <footer className="site-footer page-shell">
-        <a className="footer-brand" href="#top">semantique.</a>
+        <a className="footer-brand" href="#top">
+          <TextRoll>semantique.</TextRoll>
+        </a>
         <span>AI engineering lab</span>
         <a href="#top" className="back-to-top">Back to top <ArrowIcon /></a>
       </footer>

@@ -13,13 +13,15 @@ built with React + TypeScript + Vite. Deployed to GitHub Pages from `main` via
 
 | Path | What it is |
 | --- | --- |
-| `src/App.tsx`, `src/styles.css` | The landing page and its stylesheet |
+| `src/App.tsx`, `src/styles.css` | The landing page and its layout stylesheet |
 | `src/articles.generated.ts` | **Generated** article manifest (do not edit) |
 | `content/articles/*.md` | Article sources (Markdown + frontmatter) |
 | `content/models/*.md` | Model page sources (Markdown + frontmatter) |
 | `content/**/_layout*.html`, `_index*.html` | HTML templates for the generators |
 | `scripts/build-articles.mjs`, `scripts/build-models.mjs` | The generators |
-| `public/articles/article.css` | Single stylesheet for all article pages |
+| `public/site.css` | Shared identity layer: tokens, header, mobile menu, buttons, links, labels, footer |
+| `public/site-nav.js` | Mobile navigation toggle for the generated (non-React) pages |
+| `public/articles/article.css` | Layout for all article pages and the articles index |
 | `public/models/models.css`, `public/models/models.js` | Styles and behaviour for `/models/` |
 | `public/img/` | Charts, screenshots and diagrams actually shown on the site |
 | `dist/` | Build output (gitignored) |
@@ -48,135 +50,218 @@ Run `npm run lint` and `npm run build` before committing anything visual.
 
 ## Design system
 
-The site is one voice across three surfaces: the landing (`src/styles.css`),
-the articles (`public/articles/article.css`) and the model gallery
-(`public/models/models.css`). Each surface owns its stylesheet and repeats the
-shared tokens locally — there is no shared CSS file. When you add a page or a
-section, copy the token block and the rules below; do not invent new values.
+One voice across three surfaces: the landing, the articles and the model pages.
+Every page loads `/site.css` first (shared tokens, header, mobile menu, buttons,
+text links, labels, skip link, footer), then its surface stylesheet:
 
-### The idea: "the quiet instrument"
+- `src/styles.css` — landing layout and sections
+- `public/articles/article.css` — reading column, article typography, index
+- `public/models/models.css` — model heroes, panels, charts, directory
 
-A research-lab site that almost whispers. A narrow measure, small exact
-demonstrations, generous empty space, and one warm accent used sparingly. The
-restraint is the claim. Quiet means *few* things, not *small* things: the
-display headline and the demonstrations are large; every screen still carries
-real content at readable size in the full ink.
+When you add a page or a section, use the tokens and primitives from
+`public/site.css`; put layout-only rules in the surface stylesheet. Do not invent
+new colours or a second accent.
+
+### The idea: "Semantic Index"
+
+An editorial research index in a dark room. Warm black ground, paper-light
+type, a deeper black panel for anything that behaves like an instrument
+(decision demo, transcript, code), and one vermilion signal that marks the live
+thing. Serif display headlines (Instrument Serif) give the lab a published,
+human voice; Manrope carries the prose; DM Mono indexes the metadata. Flat
+fills, square 2px corners, hairline rules, no shadows. The warmth says "made by
+two engineers", the single signal says "this is what we are working on".
+
+There is one theme only: dark. The site never switches to light and does not
+follow `prefers-color-scheme`.
 
 ### House rules
 
-Flat fills. One accent. No gradients. No shadows at rest. No hairline rules
-between content. Sentence case. Monospace only in real code and in the mono
-label style below. Nothing decorative that cannot justify its alignment.
-
-Known exception: the landing's hero panel uses a subtle gradient and a drop
-shadow to lift the experiment panel off the page. That is the only sanctioned
-exception — do not spread it.
+- Flat fills only. No gradients. No shadows at rest (only the open mobile menu
+  sheet gets a shadow so it separates from the page).
+- One accent per region, used sparingly: live dot, display italic, active nav
+  underline, links, focus ring, primary hover, active bar in a demonstration.
+  Never colour body copy with it.
+- Sentence case for headings and buttons. Uppercase only for the DM Mono label
+  style (`.eyebrow`, `.micro-label`, metadata, tags).
+- Specimen panels (`.hero-panel`, `.decision`, `.transcript`, `pre`, `.shot`)
+  sit on `--panel`, deeper than the page, with paper text and `--signal-light`
+  for the active/ready state. Light-filled controls (`.button`, active `.tab`)
+  invert to `--paper` text on `--ink`.
+- Icons are inline SVG strokes inheriting `currentColor` (`1.4–1.5` stroke,
+  round caps, 16px grid). No icon fonts, no decorative emoji.
 
 ### Colour tokens
 
-Dark "paper and inks" palette. Defined per stylesheet but with these canonical
-values (do not introduce new colours):
+All tokens live in `public/site.css`. Do not introduce new values.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--page` | `#0c0d0b` | Page ground |
-| `--surface` | `#141512` | Cards, panels, stages |
-| `--surface-raised` / `--surface-2` | `#191a17` / `#1b1c18` | Raised panels |
-| `--line` / `--line-strong` | `#292a25` / `#393a33` | Borders (use sparingly) |
-| `--text` | `#f0eee8` | Headings, primary ink |
-| `--body` | `#cbc9c0` | Long-form body (articles) |
-| `--ink` | `#d6d4cb` | Secondary full ink (models) |
-| `--muted` | `#a5a49b` | Supporting copy |
-| `--quiet` | `#77796f`–`#9a9a90` | Captions, faint labels |
-| `--peach` | `#e7b99c` | **The one accent** |
-| `--peach-deep` | `#d3a184` | Accent hover/pressed |
-| `--cream` | `#f0debd` | Accent for links/buttons on dark |
+| `--paper` | `#0c0d0b` | Page ground, text on light fills |
+| `--paper-2` | `#161812` | Alternate surface, hover fill, code inline ground |
+| `--card` | `#131510` | Cards, panels, reading plates, image frames |
+| `--panel` | `#070805` | Deep specimen panels: decision demo, transcript, code, screenshot frame |
+| `--panel-2` | `#13150f` | Inner stage of specimen panels |
+| `--ink` | `#f4f0e6` | Headings, primary text, light fills (button, active tab, rules) |
+| `--body` | `#cfcabc` | Long-form body |
+| `--muted` | `#a8a394` | Supporting copy, captions |
+| `--quiet` | `#938f81` | Mono labels, faint metadata (≥4.5:1 on paper/paper-2/card) |
+| `--rule` | `#30332a` | Hairline dividers and borders |
+| `--rule-strong` | `#626652` | Card/input borders, stronger dividers (≥3:1 on ground) |
+| `--signal` | `#e04a2b` | Vermilion accent: display italic, marks, focus ring, selection, bars, links underline |
+| `--signal-ink` | `#ff8968` | Bright accent for small text, links, active nav, hover (passes AA on dark) |
+| `--signal-light` | `#ff8968` | Accent inside specimen panels |
+| `--on-ink` | `#f4f0e6` | Primary text on specimen panels |
+| `--on-ink-muted` | `#b8b4a5` | Supporting text on specimen panels |
+| `--on-ink-quiet` | `#908d81` | Mono labels on specimen panels |
 
-The accent fires on exactly one element per screen region: the highlighted word
-in the headline (`h1 em`), the primary button, the focus ring, the status dot.
-Never colour body paragraphs with it. `::selection` is peach with `#10100e`
-text — that dark value is the standard "ink on accent".
-
-`color-scheme: dark` everywhere.
+`--signal` is for large display type and non-text marks; body-sized links use
+`--signal-ink`. On specimen panels the accent is `--signal-light`.
+`::selection` is `--paper` text on `--signal` background. `color-scheme: dark`,
+`theme-color: #0c0d0b`.
 
 ### Typography
 
-Two families, loaded from Google Fonts at the top of each stylesheet:
+Three families, loaded from Google Fonts at the top of `public/site.css`:
 
-- **Manrope** (400–800) — everything prose and headings. Fallback
-  `'Helvetica Neue', sans-serif`.
-- **DM Mono** (400/500) — via `--mono`, for code and the label style below.
+- **Instrument Serif** (`400`, plus italic) — display and editorial headings.
+  `--serif`, fallback `'Iowan Old Style', 'Palatino Linotype', Georgia, serif`.
+- **Manrope** (`400–800`) — body, UI, buttons, small headings. `--sans`.
+- **DM Mono** (`400/500`) — labels, metadata, code. `--mono`.
 
-Type scale (actual values in use — reuse, don't rescale):
+Type scale (reuse these values; use `clamp()` for display sizes):
 
-| Role | Size | Weight | Tracking |
+| Role | Size | Weight | Tracking / leading |
 | --- | --- | --- | --- |
-| Hero `h1` | `clamp(3.65rem, 7.2vw, 6.65rem)` | 600 | `-0.085em`, line-height `0.98` |
-| Section `h2` | `clamp(2.6rem, 4.6vw, 4.4rem)` | 600 | `-0.075em` |
-| Article `h1` | `clamp(2.6rem, 6vw, 4.2rem)` | 600 | `-0.075em` |
-| Lead paragraph | 17px | 400 | — |
-| Body | 14–15px | 400 | line-height ~1.8 |
-| Hero description | `clamp(15px, 1.4vw, 17px)` | 400 | line-height 1.8 |
-| Links / buttons | 13–15px | 700 | — |
-| Mono label | 9–10px | 400 | `0.11em`, uppercase |
+| Landing hero `h1` | `clamp(4rem, 8.2vw, 7.9rem)` | 400 serif | `-0.025em`, `0.92` |
+| Models hero `h1` | `clamp(4rem, 7.4vw, 7rem)` | 400 serif | `-0.025em`, `0.92` |
+| Section `h2` | `clamp(2.8rem, 4.4vw, 4.4rem)` | 400 serif | `-0.02em`, `0.96` |
+| Article `h1` | `clamp(3.3rem, 7vw, 5.6rem)` | 400 serif | `-0.02em`, `0.95` |
+| Card/panel title | `2rem–2.6rem` (serif) | 400 | `-0.01em`, `1.05` |
+| Lead paragraph | `17–22px` | 400 sans | `1.55–1.65` |
+| Body / article | `16–18px` | 400 sans | `1.65–1.75` |
+| Mono label | `11px` | 500 | uppercase, `0.08em` |
+| Article meta | `11px` mono | 400 | uppercase, `0.07em` |
 
-Hierarchy comes from size, weight and ink-vs-muted colour — never from boxes or
-rules. Negative tracking on display sizes only.
+Hierarchy comes from serif-vs-sans, size and ink-vs-muted, not from boxes.
+Keep body measure at 42–62ch (articles: 740px reading column; landing prose
+~52ch; wide figures 920px). Break long words or URLs (`overflow-wrap`) in
+display headings, cards and article copy.
 
 ### Layout
 
-- Content shell: `--shell: min(1160px, calc(100% - 64px))`, centred via
-  `.page-shell`. Steps down to `min(720px, calc(100% - 48px))` at ≤900px and
-  `calc(100% - 40px)` at ≤640px.
-- Articles use a narrower reading measure: `--measure: 720px` (`.shell`), with
-  `.shell--wide` at 880px for figures.
-- Sticky site header: 78px tall, `backdrop-filter: blur(18px)` over
-  `rgb(12 13 11 / 88%)`, matching `scroll-padding-top: 94px` on `:root`.
-- Breakpoints in use: 900px, 640px, 380px. Add no others without a reason.
-- Vertical rhythm is generous: 100px+ between sections, and empty space is
-  composed — keep column edges exact.
+- Shell: `--shell: min(1200px, calc(100% - 64px))`, centred with `.page-shell`.
+  Steps to `calc(100% - 48px)` at ≤980px and `calc(100% - 40px)` at ≤640px.
+- Articles: `.shell` = `min(740px, calc(100% - 48px))`; `.shell--wide` = 920px
+  for the index. Mobile moves to `calc(100% - 40px)`.
+- Sticky header: `72px` tall (`64px` at ≤760px), opaque `--paper` with a 1px
+  `--rule` bottom border. It does not blur or float. `scroll-padding-top` is
+  `92px` desktop / `78px` mobile so anchor targets clear it.
+- Breakpoints: `980px` (two-column grids collapse to one), `780px` (cards),
+  `760px` (navigation collapses to the mobile sheet), `640px` (mobile type,
+  spacing and button stacks), `380px` (very narrow labels). Do not add others
+  without a reason.
+- Vertical rhythm: sections `88–120px` top/bottom on desktop, `60–92px` on
+  mobile. Empty space is composed; keep column edges exact.
+- Every grid child that holds text gets `min-width: 0`; prevent horizontal
+  overflow at 320px (`main { overflow-x: clip }` where a demonstration or
+  screenshot could push the page; long titles use `overflow-wrap: break-word`).
 
 ### Components
 
-- **Primary button** (`.button`): peach fill, `#10100e` text, `border-radius: 3px`,
-  `min-height: 46px`, `padding: 0 22px`, 15px/700. Hover lightens to `#f1c9ae`;
-  active `translateY(1px)`.
-- **Text link with arrow** (`.text-link`): 13px/700 in cream or peach, a 16px
-  inline SVG arrow (`stroke-width: 1.4`, round caps) that slides `translateX(3px)`
-  on hover over `160ms ease`.
-- **Mono label** (`.eyebrow`, `.micro-label`, …): DM Mono, uppercase,
-  `letter-spacing: 0.11em`, 9–10px, often preceded by a `//` slash glyph in the
-  accent or muted ink. Use for section eyebrows and panel labels only.
-- **Cards/panels** (`.hero-panel`, `.focus-card`): `--surface` fill, 1px
-  `--line` border, `border-radius: 3px`, no shadow at rest.
-- **Status dot**: 7px round dot in `#cfb782`, used beside the hero eyebrow.
+- **Header / navigation** (`.site-header`, `.site-nav`, `.nav-toggle`):
+  desktop shows three 44px-high links (Lab, Models, Articles), 15px/600
+  (check exact numbers in `public/site.css`); the underline animates from the
+  left; `aria-current="page"` keeps it underlined and switches the colour to
+  `--signal-ink`. Lab is the home page and carries `aria-current="page"` on the
+  landing; generated pages hard-code it on their own link. No in-page anchors in
+  the nav — only real pages.
+  At ≤760px the toggle appears (44px high, bordered `--card`, Menu ↔ Close).
+  The open sheet sits under the header, full width, with 56px-tall links in
+  30px Instrument Serif and 1px `--rule` separators; the current link gets a
+  signal dot. Menu closes on Escape (focus returns to the toggle), outside
+  click, link click, or when the viewport crosses back to desktop. Without
+  JavaScript, the links simply wrap under the brand.
+- **Skip link** (`.skip-link`): fixed top-left, hidden above the viewport until
+  focused, then an ink pill with paper text. Present on every page, targets
+  `#main`.
+- **Primary button** (`.button`): `--ink` (paper-light) fill, `--paper` dark
+  text, `min-height: 48px`, padding `0 24px`, 15px/700, radius 2px. Hover fills
+  with `--signal-ink`; active nudges `translateY(1px)`.
+- **Text link with arrow** (`.text-link`): 14px/700, `--ink` text, 1.5px
+  underline in `--signal` offset 5px; hover turns text/underline `--signal-ink`
+  and slides the 16px arrow 3px right. On specimen panels it is `--on-ink` text
+  with a `--signal-light` underline.
+- **Mono label** (`.eyebrow`, `.micro-label`): DM Mono 11px/500, uppercase,
+  `0.08em`; the `//` slash (`.section-slash`) uses `--signal-ink`;
+  `.status-dot` is an 8px signal circle used once beside the hero eyebrow.
+- **Cards / panels**: `--card` fill, 1px `--rule-strong` border, radius 2px;
+  content panels (`.focus-card`, `.shared`, `.model-panels`) add a 2px `--ink`
+  top rule, directory cards (`.family-card`) a 3px `--ink` left bar and move
+  to `--paper-2` + ink border + signal bar on hover. No shadows.
+- **Specimen panel** (`.hero-panel`, `.decision`, `.transcript`, `pre`,
+  `.shot`): `--panel` fill, `1px --rule-strong` border, `--on-ink` text, inner
+  stage `--panel-2` with 1px paper/18% borders; reserved for live
+  demonstrations, answer previews, transcripts and code. Accent inside is
+  `--signal-light`.
+- **Tabs** (`.switcher`, `.tab`, `.is-active`): 46px-high bordered buttons on
+  card fill; hover moves to `--paper-2`/ink border; active is `--ink` fill with
+  `--paper` text. Roving `tabindex` with Arrow/Home/End keys, `role="tablist"` /
+  `"tab"` / `"tabpanel"`, `aria-selected`, and `hidden` on the inactive family.
+- **Charts and screenshots**: real assets from `public/img/`; every chart is
+  drawn on its own dark ground. Figures use `.plate` (1px rule-strong border,
+  `--card` ground) or `.shot` (aspect-ratio crop inside a `--panel` frame).
+  Captions are 14px muted sans or 11px uppercase mono for short credits.
 
-Icons are always inline SVG strokes inheriting `currentColor` — no icon fonts,
-no emoji.
+### Interactive states
+
+- **Hover**: 160ms ease colour/fill changes, underline growth, 3px arrow slide,
+  no scaling or bouncing.
+- **Focus-visible**: `a:focus-visible, button:focus-visible` → `2px solid
+  var(--signal)`, `outline-offset: 3px`, radius 2px. Never remove or shrink it.
+- **Selection**: `--paper` text on `--signal` background.
+- **Menu open**: header gets `.nav-open`; toggle label switches; sheet displayed
+  with `aria-expanded="true"`; outside click and Escape dismiss it.
+- **Disabled/hover fallback**: if an element should not be interactive it is
+  not a link or button — no fake disabled states.
 
 ### Motion
 
-Almost still. Only hover transitions (~160ms ease: colour shifts, 3px arrow
-slides) and section entrance fades (opt-in via `prefers-reduced-motion:
-no-preference`). **Every animation must be disabled under
-`prefers-reduced-motion: reduce`** — each stylesheet already has that block;
-extend it when you add motion. Never autoplay looping media without a reduced-
-motion fallback.
+Almost still. Hover transitions are 160ms ease; arrow slides move 3px; entrance
+reveals (`.model-panel` bars, `[data-reveal]` sections on model pages) are
+opt-in under `prefers-reduced-motion: no-preference`, driven by
+IntersectionObserver in `public/models/models.js`. A slow 26s drift runs on
+playground screenshot crops only under no-preference. Under
+`prefers-reduced-motion: reduce`, `scroll-behavior` is `auto` and every
+animation/transition is reduced to 0.01ms in each stylesheet's final block.
+Never autoplay looping media without a reduced-motion fallback.
 
 ### Accessibility (do not regress)
 
-- `a:focus-visible` / `button:focus-visible`: `2px solid var(--peach)` outline,
-  offset 4–5px. Never remove it.
-- Skip link (`.skip-link`) to `#main` on every page.
-- Images carry meaningful `alt` (decorative ones `alt=""`).
-- Body text stays ≥14px in the full ink; muted ink is for supporting copy only.
+- Skip link to `#main` on every page (landing, article pages, index, models
+  directory and family pages).
+- Visible 2px signal focus ring on all links and buttons.
+- Mobile menu toggle and all nav links are at least 44px tall; touch targets
+  never shrink below 44px.
+- Header nav uses `aria-current`; switchers use the ARIA tabs pattern; the
+  mobile toggle uses `aria-expanded` + `aria-controls`.
+- Body/supporting text meets AA on paper, paper-2, card and specimen panel
+  fills; the accent used for small text is `--signal-ink` on dark grounds and
+  `--signal-light` on specimen panels.
+- Images carry meaningful `alt`; decorative marks use `alt=""`. Language is
+  set (`lang="en"`).
+- Check horizontal overflow at 320px before shipping.
 
 ### Imagery
 
-Precise, not loud: real charts and cropped interface details at column width,
-each doing one job. All visual assets shown on the site live in `public/img/`
-(charts, playground screenshot, architecture diagram). No stock hero
-photography, no decorative illustration.
+Precise, not loud: real charts, model interfaces and screenshots at column
+width, each doing one job. Source files live in `public/img/` (charts,
+playground screenshot, architecture diagrams, Moth waveform and mark). No stock
+photography, no decorative illustration, no generated mockups. Backgrounds stay
+flat; charts keep their own dark plotting ground and are framed in a bordered
+plate. The ant mark from `/favicon.png` (a white tile with the black mark)
+appears as the specimen mark in the hero stage; the paper-light `/logo.svg`
+wordmark sits directly on the dark header.
 
 ## Content workflow
 

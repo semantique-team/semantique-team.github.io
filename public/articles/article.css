@@ -1,215 +1,134 @@
 /* Shared stylesheet for every page under /articles/.
  *
- * This is the single source of truth for article styling: article pages and the
- * articles index are generated from content/articles/*.md by
- * scripts/build-articles.mjs, so all of them inherit the same typography,
- * bold text and "Sources" list styling from here. Add new article styles in
- * this file, not inside a single article.
+ * Loaded after /site.css, which owns the tokens, header, mobile menu and
+ * footer primitives. This file adds the reading column, article typography,
+ * the articles index and the Sources list. Every article page and the index
+ * are generated from content/articles/*.md by scripts/build-articles.mjs.
  */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --page: #0c0d0b;
-  --surface: #141512;
-  --line: #292a25;
-  --line-strong: #393a33;
-  --text: #f0eee8;
-  --body: #cbc9c0;
-  --muted: #a5a49b;
-  --quiet: #9a9a90;
-  --peach: #e7b99c;
-  --cream: #f0debd;
-  --mono: 'DM Mono', 'SFMono-Regular', Consolas, monospace;
-  --measure: 720px;
-
-  color-scheme: dark;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
+html {
+  scroll-padding-top: 92px;
 }
 
 body {
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
-  min-width: 320px;
-  margin: 0;
+  flex-direction: column;
   color: var(--body);
-  background:
-    radial-gradient(ellipse at 78% 8%, rgb(229 174 139 / 5%), transparent 30rem),
-    var(--page);
-  font-family: 'Manrope', 'Helvetica Neue', sans-serif;
-  font-size: 17px;
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 18px;
   line-height: 1.75;
 }
 
-a {
-  color: var(--peach);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-a:hover {
-  color: var(--cream);
-}
-
-a:focus-visible {
-  outline: 2px solid var(--peach);
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-::selection {
-  color: #10100e;
-  background: var(--peach);
-}
-
 .shell {
-  width: min(var(--measure), calc(100% - 48px));
+  width: min(740px, calc(100% - 48px));
   margin-inline: auto;
 }
 
 .shell--wide {
-  width: min(880px, calc(100% - 48px));
-}
-
-/* ---------------------------------------------------------------- header */
-
-.article-header {
-  display: flex;
-  height: 76px;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: max(24px, calc((100vw - 1160px) / 2));
-  border-bottom: 1px solid rgb(255 255 255 / 5%);
-}
-
-.article-header a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #c1c0b8;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.article-header a:hover {
-  color: var(--peach);
-}
-
-/* Matches the landing page navbar brand (src/styles.css). */
-.article-header .brand {
-  min-width: 156px;
-}
-
-.brand img {
-  display: block;
-  width: 154px;
-  height: auto;
+  width: min(920px, calc(100% - 48px));
 }
 
 /* ----------------------------------------------------------------- article */
 
 .article {
-  padding-block: 88px 96px;
+  flex: 1;
+  padding-block: 36px 96px;
 }
 
-.eyebrow {
-  margin: 0 0 26px;
-  color: #c2c0b5;
+.page-back {
+  margin: 0 0 38px;
+}
+
+.page-back a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.07em;
+  transition: color 160ms ease;
+}
+
+.page-back a:hover {
+  color: var(--signal-ink);
+}
+
+.article .eyebrow {
+  margin-bottom: 20px;
 }
 
 .eyebrow .slash {
-  color: var(--peach);
+  color: var(--signal-ink);
 }
 
 .article h1 {
-  max-width: 18ch;
+  max-width: 17ch;
   margin: 0;
-  color: var(--text);
-  font-size: clamp(2.6rem, 6vw, 4.2rem);
-  font-weight: 600;
-  letter-spacing: -0.075em;
-  line-height: 1.02;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(3.3rem, 7vw, 5.6rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  overflow-wrap: break-word;
 }
 
 .article-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
-  margin: 30px 0 0;
-  color: var(--quiet);
+  gap: 6px 14px;
+  margin: 26px 0 0;
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.07em;
 }
 
 .article-meta .dot {
-  color: var(--line-strong);
+  color: var(--quiet);
 }
 
-/* The Markdown body. Content lives in content/articles/*.md. */
+/* Markdown body. Content lives in content/articles/*.md. */
 
 .article-body {
-  margin-top: 44px;
-}
-
-/* Charts and diagrams stay inside the reading column: at their natural size a
-   1520px chart dwarfs the text. Tune the max-width to taste. */
-.article-body img {
-  display: block;
-  width: auto;
-  max-width: min(580px, 100%);
-  height: auto;
-  margin: 32px 0;
+  margin-top: 42px;
+  color: var(--body);
+  font-size: 18px;
+  line-height: 1.75;
 }
 
 .article-body > p:first-child {
-  color: #d6d4cb;
-  font-size: 19px;
-  line-height: 1.7;
+  margin-bottom: 26px;
+  color: var(--ink);
+  font-size: clamp(20px, 2.1vw, 23px);
+  line-height: 1.55;
 }
 
 .article-body p {
   margin: 0 0 22px;
 }
 
-.article-body h2 {
-  margin: 64px 0 22px;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
-  color: var(--text);
-  font-size: clamp(1.5rem, 3.2vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.15;
+.article-body a {
+  color: var(--signal-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
-.article-body h3 {
-  margin: 40px 0 16px;
-  color: var(--text);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.article-body a:hover {
+  color: var(--ink);
+  text-decoration-color: var(--signal);
 }
 
-/* Bold: brighter and heavier than the running text, on every article. */
 .article-body strong {
-  color: var(--text);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -217,32 +136,89 @@ a:focus-visible {
   font-style: italic;
 }
 
+.article-body h2 {
+  margin: 58px 0 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule-strong);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  scroll-margin-top: 96px;
+}
+
+.article-body h3 {
+  margin: 36px 0 14px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.article-body img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 30px 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
 .article-body code {
   padding: 2px 6px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--cream);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--paper-2);
   font-family: var(--mono);
-  font-size: 0.85em;
+  font-size: 0.82em;
   overflow-wrap: anywhere;
+}
+
+.article-body pre {
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  color: var(--on-ink);
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.article-body pre code {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
+  overflow-wrap: normal;
 }
 
 .article-body blockquote {
   margin: 0 0 24px;
   padding: 4px 0 4px 22px;
-  border-left: 2px solid var(--line-strong);
-  color: var(--muted);
+  border-left: 2px solid var(--signal);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  line-height: 1.35;
 }
 
 .article-body hr {
   height: 1px;
   margin: 44px 0;
   border: 0;
-  background: var(--line);
+  background: var(--rule);
 }
-
-/* Bulleted list, direct children of the body only (so "Sources" below is
-   unaffected). */
 
 .article-body > ul,
 .article-body > ol {
@@ -255,16 +231,16 @@ a:focus-visible {
 .article-body > ol > li {
   position: relative;
   margin: 0 0 12px;
-  padding-left: 26px;
+  padding-left: 28px;
 }
 
 .article-body > ul > li::before {
   position: absolute;
-  top: 0.72em;
-  left: 0;
-  width: 8px;
-  height: 1px;
-  background: var(--peach);
+  top: 0.82em;
+  left: 2px;
+  width: 7px;
+  height: 2px;
+  background: var(--signal);
   content: '';
 }
 
@@ -273,36 +249,34 @@ a:focus-visible {
 }
 
 .article-body > ol > li {
-  padding-left: 32px;
+  padding-left: 34px;
 }
 
 .article-body > ol > li::before {
   position: absolute;
-  top: 0;
+  top: 0.12em;
   left: 0;
-  color: var(--quiet);
+  color: var(--signal-ink);
   font-family: var(--mono);
   font-size: 12px;
   content: counter(item, decimal-leading-zero);
   counter-increment: item;
 }
 
-/* ------------------------------------------------ Sources (shared style) --
- * Any Markdown article that ends with a "## Sources" section gets it wrapped
- * in <section class="sources">, which numbers the list automatically. */
+/* ----------------------------------------------- Sources (shared style) */
 
 .sources {
-  margin-top: 64px;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
+  margin-top: 60px;
+  padding-top: 26px;
+  border-top: 1px solid var(--ink);
   counter-reset: source;
 }
 
 .sources h2 {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   padding: 0;
   border: 0;
-  font-size: 1.3rem;
+  font-size: clamp(1.9rem, 3.2vw, 2.4rem);
 }
 
 .sources ul,
@@ -314,18 +288,18 @@ a:focus-visible {
 
 .sources li {
   position: relative;
-  margin: 0 0 14px;
-  padding-left: 44px;
+  margin: 0 0 13px;
+  padding-left: 40px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
 .sources li::before {
   position: absolute;
-  top: 0;
+  top: 0.1em;
   left: 0;
-  color: var(--quiet);
+  color: var(--signal-ink);
   font-family: var(--mono);
   font-size: 11px;
   content: counter(source, decimal-leading-zero);
@@ -336,31 +310,40 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* ------------------------------------------------- articles index page -- */
+/* ------------------------------------------------- articles index page */
 
 .article-intro {
-  max-width: 60ch;
-  margin: 30px 0 0;
-  color: #d6d4cb;
-  font-size: 18px;
-  line-height: 1.7;
+  max-width: 50ch;
+  margin: 22px 0 0;
+  color: var(--ink);
+  font-size: clamp(19px, 2vw, 22px);
+  line-height: 1.55;
 }
 
 .index-list {
   display: flex;
   flex-direction: column;
-  margin-top: 46px;
+  margin-top: 44px;
 }
 
 .index-item {
   display: block;
-  padding-block: 30px;
-  border-top: 1px solid var(--line);
-  text-decoration: none;
+  margin-inline: -14px;
+  padding: 28px 14px;
+  border-top: 1px solid var(--rule);
+  transition: background 160ms ease;
+}
+
+.index-item:first-child {
+  border-top-color: var(--ink);
 }
 
 .index-item:last-child {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
+}
+
+.index-item:hover {
+  background: var(--paper-2);
 }
 
 .index-item-head {
@@ -371,59 +354,59 @@ a:focus-visible {
 }
 
 .index-item-title {
-  color: var(--text);
-  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
-  font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 1.1;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
   transition: color 160ms ease;
 }
 
 .index-item-date {
   flex: none;
-  color: var(--quiet);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.07em;
   white-space: nowrap;
 }
 
 .index-item-summary {
   display: block;
   max-width: 62ch;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
+  margin-top: 10px;
+  color: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
 }
 
 .index-item-more {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 16px;
-  color: var(--quiet);
+  margin-top: 12px;
+  color: var(--signal-ink);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.11em;
-  transition: color 160ms ease;
+  letter-spacing: 0.07em;
 }
 
 .index-item svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: transform 160ms ease;
 }
 
-.index-item:hover .index-item-title,
-.index-item:hover .index-item-more {
-  color: var(--peach);
+.index-item:hover .index-item-title {
+  color: var(--signal-ink);
 }
 
 .index-item:hover svg {
@@ -431,78 +414,99 @@ a:focus-visible {
 }
 
 .index-empty {
-  margin-top: 46px;
-  padding: 27px 30px;
-  border: 1px dashed #414139;
+  margin-top: 44px;
+  padding: 24px 26px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
   color: var(--muted);
-  font-size: 14px;
+  background: var(--paper-2);
+  font-size: 15px;
 }
 
 /* ----------------------------------------------------------------- footer */
 
 .article-footer {
-  display: flex;
-  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.article-footer .footer-back {
+  display: inline-flex;
+  min-height: 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: auto; /* sit at the page bottom instead of hugging the last article */
-  min-height: 90px;
-  padding-block: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--quiet);
-  font-size: 10px;
-}
-
-.article-footer a {
-  color: #c1c0b8;
-  font-size: 11px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.article-footer a:hover {
-  color: var(--peach);
-}
-
-.footer-brand {
-  color: #d3d0c6;
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.06em;
+  font-weight: 600;
+  transition: color 160ms ease;
+}
+
+.article-footer .footer-back:hover {
+  color: var(--signal-ink);
 }
 
 /* ------------------------------------------------------------------ small */
 
 @media (max-width: 640px) {
-  body {
-    font-size: 16px;
-  }
-
-  .article-header .brand,
-  .article-header .brand img {
-    width: 122px;
-    min-width: 122px;
+  .shell,
+  .shell--wide {
+    width: calc(100% - 40px);
   }
 
   .article {
-    padding-block: 60px 72px;
+    padding-block: 20px 72px;
+  }
+
+  .page-back {
+    margin-bottom: 26px;
+  }
+
+  .article h1 {
+    max-width: 15ch;
+    font-size: clamp(2.9rem, 12.5vw, 4.1rem);
+  }
+
+  .article-body {
+    margin-top: 34px;
+    font-size: 17px;
+    line-height: 1.72;
   }
 
   .article-body > p:first-child {
-    font-size: 17px;
+    font-size: 19px;
+  }
+
+  .article-body h2 {
+    margin-top: 46px;
+  }
+
+  .article-body img {
+    margin: 24px 0;
+    padding: 8px;
+  }
+
+  .index-list {
+    margin-top: 34px;
+  }
+
+  .index-item {
+    margin-inline: -10px;
+    padding: 22px 10px;
   }
 
   .index-item-head {
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
+  .index-item-title {
+    font-size: clamp(1.95rem, 9.2vw, 2.6rem);
+  }
+
+  .index-item-summary {
+    font-size: 16px;
+  }
+
+  .article-footer .footer-back {
+    font-size: 13px;
   }
 }

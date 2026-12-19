@@ -58,21 +58,45 @@
   var familyTabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-family]'))
   var familyLists = Array.prototype.slice.call(document.querySelectorAll('[data-family-list]'))
 
-  familyTabs.forEach(function (tab) {
+  function selectFamily(tab, focus) {
+    var family = tab.getAttribute('data-family')
+
+    familyTabs.forEach(function (other) {
+      var on = other === tab
+      other.classList.toggle('is-active', on)
+      other.setAttribute('aria-selected', on ? 'true' : 'false')
+      other.tabIndex = on ? 0 : -1
+      if (on && focus) other.focus()
+    })
+
+    familyLists.forEach(function (list) {
+      var on = list.getAttribute('data-family-list') === family
+      list.classList.toggle('is-active', on)
+      list.hidden = !on
+    })
+  }
+
+  familyTabs.forEach(function (tab, index) {
     tab.addEventListener('click', function () {
-      var family = tab.getAttribute('data-family')
+      selectFamily(tab)
+    })
 
-      familyTabs.forEach(function (other) {
-        var on = other === tab
-        other.classList.toggle('is-active', on)
-        other.setAttribute('aria-selected', on ? 'true' : 'false')
-      })
+    tab.addEventListener('keydown', function (event) {
+      var step = 0
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') step = 1
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') step = -1
+      else if (event.key === 'Home') step = -index
+      else if (event.key === 'End') step = familyTabs.length - 1 - index
+      else return
 
-      familyLists.forEach(function (list) {
-        list.classList.toggle('is-active', list.getAttribute('data-family-list') === family)
-      })
+      event.preventDefault()
+      selectFamily(familyTabs[(index + step + familyTabs.length) % familyTabs.length], true)
     })
   })
+
+  if (familyTabs.length) {
+    selectFamily(familyTabs[0])
+  }
 
   /* ---------------------------------------------------------- entrances */
 

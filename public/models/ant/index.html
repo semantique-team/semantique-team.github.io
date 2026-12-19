@@ -11,21 +11,27 @@
     <meta property="og:title" content="Models — Semantique" />
     <meta property="og:description" content="ANT-4B and ANT-08B: the Semantique System 1 decision models, with their numbers, their limits and the repositories behind them." />
     <meta property="og:site_name" content="Semantique" />
+    <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/models/models.css" />
     <title>Models — Semantique</title>
     <script>document.documentElement.classList.add('js')</script>
+    <script src="/site-nav.js" defer></script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header">
       <a class="brand" href="/" aria-label="Semantique home">
         <img src="/logo.svg" alt="Semantique" />
       </a>
-      <nav aria-label="Site navigation">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-open">Menu</span>
+        <span class="nav-toggle-close">Close</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/">Lab</a>
+        <a href="/models/" aria-current="page">Models</a>
         <a href="/articles/">Articles</a>
-        <a href="/models/">Models</a>
       </nav>
     </header>
 

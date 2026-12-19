@@ -36,10 +36,11 @@ Then run `npm run articles`. From the Markdown alone it regenerates:
 The landing links to and shows only the **newest** article; the dedicated page at
 `/articles/` lists them all.
 
-Every article shares one layout (`content/articles/_layout.html`) and one
-stylesheet (`public/articles/article.css`), so headings, bold text, lists and the
-trailing `## Sources` section are styled once and inherited everywhere. There is
-no per-article HTML to maintain.
+Every article shares one layout (`content/articles/_layout.html`), the shared
+identity layer (`public/site.css`) and one article stylesheet
+(`public/articles/article.css`), so headings, bold text, lists and the trailing
+`## Sources` section are styled once and inherited everywhere. There is no
+per-article HTML to maintain.
 
 `npm run dev` and `npm run build` run the generator automatically, so adding a
 Markdown file is usually all you need to do.
@@ -100,10 +101,12 @@ benchmark renderers read. A model with `status: Coming soon` is not given a page
 of its own; its family layout places the pending card with `{{upcoming}}`,
 rendered from the same frontmatter and body.
 
-Both are styled by `public/models/models.css` and behave with
-`public/models/models.js`: the filters, the model switcher, the section entrances
-and the diagram caption. Without JavaScript both lists and every model still
-show, one after the other.
+Both share `/site.css` (tokens, header, mobile menu, buttons, links, footer)
+and are styled by `public/models/models.css`, with behaviour in
+`public/models/models.js`: the filters, the model switcher, the section
+entrances and the diagram caption. Mobile navigation on the generated pages is
+handled by `public/site-nav.js`. Without JavaScript both lists and every model
+still show, one after the other.
 
 The numbers come from the model repositories themselves (`runs/*/metrics.json`
 in `semantique-team/ant-4b` and `semantique-team/ant-08b`;
