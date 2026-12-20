@@ -41,6 +41,20 @@ const DEFAULT_EYEBROW = 'Notes from the lab'
 const WORDS_PER_MINUTE = 220
 const ARROW_SVG =
   '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25"/></svg>'
+const IMAGE_SIZES = {
+  '/img/ant-architecture.svg': [1000, 840],
+  '/img/moth-architecture.svg': [1000, 680],
+  '/img/charts/01-training-curves.png': [1520, 608],
+  '/img/charts/02-quality-test-ood.png': [1520, 608],
+  '/img/charts/03-per-use-case.png': [1280, 1040],
+  '/img/charts/04-latency-mps.png': [1280, 736],
+  '/img/charts/05-metal-8bit-gate.png': [1920, 608],
+  '/img/charts/06-mlx-quantization.png': [1920, 608],
+  '/img/charts/07-moth-wer.png': [1910, 758],
+  '/img/charts/08-moth-rare-terms.png': [1591, 662],
+  '/img/charts/09-moth-noise.png': [1398, 662],
+  '/img/playground.png': [1908, 988],
+}
 
 main().catch((error) => {
   console.error('[articles] build failed')
@@ -66,32 +80,46 @@ async function main() {
 
     const slug = data.slug || file.replace(/\.md$/, '')
     const title = data.title || slug
-    const content = wrapSources(await marked.parse(body, { gfm: true }))
-
-    const page = fill(layout, {
-      title: escapeAttribute(title),
-      description: escapeAttribute(data.summary || title),
-      eyebrow: escapeHtml(data.eyebrow || DEFAULT_EYEBROW),
-      heading: escapeHtml(title),
-      date: formatDate(data.date),
-      readingMinutes: String(estimateReadingMinutes(body)),
-      content,
-    })
-
-    await writeFile(path.join(outDir, `${slug}.html`), page, 'utf8')
+    const content = upgradeFigures(wrapSources(await marked.parse(body, { gfm: true })))
 
     articles.push({
       slug,
       title,
+      subtitle: data.subtitle || '',
       summary: data.summary || '',
+      eyebrow: data.eyebrow || DEFAULT_EYEBROW,
       date: data.date || '',
       displayDate: formatDate(data.date),
       readingMinutes: estimateReadingMinutes(body),
       href: `/articles/${slug}.html`,
+      content,
     })
   }
 
   articles.sort(byNewestFirst)
+
+  for (let i = 0; i < articles.length; i += 1) {
+    const article = articles[i]
+    const newer = i > 0 ? articles[i - 1] : null
+    const older = i < articles.length - 1 ? articles[i + 1] : null
+    const subtitleBlock = article.subtitle
+      ? `<p class="article-subtitle">${escapeHtml(keepModelIds(article.subtitle))}</p>`
+      : ''
+
+    const page = fill(layout, {
+      title: escapeAttribute(article.title),
+      description: escapeAttribute(article.summary || article.title),
+      eyebrow: escapeHtml(article.eyebrow),
+      heading: escapeHtml(keepModelIds(article.title)),
+      subtitle: subtitleBlock,
+      date: article.displayDate,
+      readingMinutes: String(article.readingMinutes),
+      content: article.content,
+      prev_next: renderPrevNext(older, newer),
+    })
+
+    await writeFile(path.join(outDir, `${article.slug}.html`), page, 'utf8')
+  }
 
   await writeFile(
     path.join(outDir, 'index.html'),
@@ -138,6 +166,41 @@ function wrapSources(html) {
   return `${html.slice(0, match.index)}<section class="sources">${html.slice(match.index)}</section>`
 }
 
+/** Convert standalone Markdown image paragraphs into zoomable semantic figures with captions. */
+function upgradeFigures(html) {
+  return html.replace(/<p>\s*<img\s+src="([^"]+)"\s+alt="([^"]*)"\s*\/?>\s*<\/p>/gi, (_match, src, alt) => {
+    const size = IMAGE_SIZES[src]
+    const dims = size ? ` width="${size[0]}" height="${size[1]}"` : ''
+    const caption = alt ? `\n  <figcaption>${alt}</figcaption>` : ''
+    return `<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="${src}" data-zoom-alt="${alt}" aria-label="Enlarge image: ${alt || 'figure'}">
+    <img src="${src}" alt="${alt}"${dims} loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>${caption}
+</figure>`
+  })
+}
+
+function renderPrevNext(older, newer) {
+  if (!older && !newer) return ''
+  const item = (label, article, cls) =>
+    article
+      ? `<a class="article-nav-link ${cls}" href="${article.href}">
+          <span class="article-nav-label">${label}</span>
+          <span class="article-nav-title">${escapeHtml(keepModelIds(article.title))}</span>
+        </a>`
+      : '<span class="article-nav-spacer" aria-hidden="true"></span>'
+
+  return `<nav class="article-nav" aria-label="More articles">
+        ${item('Previous article', older, 'is-prev')}
+        ${item('Next article', newer, 'is-next')}
+      </nav>`
+}
+
+function keepModelIds(text) {
+  return String(text).replace(/\b(ANT|MOTH)-([0-9A-Za-z]+)\b/g, '$1\u2011$2')
+}
+
 function renderIndexItems(articles) {
   if (articles.length === 0) {
     return '        <p class="index-empty">No articles yet.</p>'
@@ -147,7 +210,7 @@ function renderIndexItems(articles) {
     .map(
       (article) => `        <a class="index-item" href="${article.href}">
           <span class="index-item-head">
-            <span class="index-item-title">${escapeHtml(article.title)}</span>
+            <span class="index-item-title">${escapeHtml(keepModelIds(article.title))}</span>
             <span class="index-item-date">${article.displayDate}</span>
           </span>
           <span class="index-item-summary">${escapeHtml(article.summary)}</span>

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/articles/article.css" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="/site-nav.js" defer></script>
+    <script src="/articles/article.js" defer></script>
     <title>Building ANT-4B and ANT-08B — Semantique</title>
   </head>
   <body>
@@ -36,22 +37,20 @@
     </header>
 
     <main class="shell article" id="main">
-      <p class="page-back"><a href="/articles/">← All articles</a></p>
+      <p class="page-back"><a href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> All articles</a></p>
 
       <p class="eyebrow"><span class="slash">//</span> Notes from the lab</p>
 
-      <h1>Building ANT-4B and ANT-08B</h1>
+      <h1>Building ANT‑4B and ANT‑08B</h1>
+      <p class="article-subtitle">What broke along the way.</p>
 
       <p class="article-meta">
         <span>Semantique</span>
-        <span class="dot">·</span>
         <span>24 Oct 2026</span>
-        <span class="dot">·</span>
         <span>9 min read</span>
       </p>
 
       <div class="article-body">
-<p>What broke along the way.</p>
 <p>ANT is a decision model. You give it a state, a question and a list of candidates, and it
 returns calibrated probabilities over those candidates plus a verdict: execute the top
 choice, or escalate to a human. It never generates text. The decoder behind it is used as an
@@ -71,7 +70,13 @@ like, and the problems we hit between a working training script and something yo
 a laptop. The performance work on Apple Silicon, the MLX port and the quantization attempts
 get their own sections, because that is where most of the time went.</p>
 <h2>The model in one picture</h2>
-<p><img src="/img/ant-architecture.svg" alt="ANT architecture: state, question and candidates encoded by two encoders sharing one frozen Qwen decoder, scored per candidate, calibrated, and routed to execute or escalate"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/ant-architecture.svg" data-zoom-alt="ANT architecture: state, question and candidates encoded by two encoders sharing one frozen Qwen decoder, scored per candidate, calibrated, and routed to execute or escalate" aria-label="Enlarge image: ANT architecture: state, question and candidates encoded by two encoders sharing one frozen Qwen decoder, scored per candidate, calibrated, and routed to execute or escalate">
+    <img src="/img/ant-architecture.svg" alt="ANT architecture: state, question and candidates encoded by two encoders sharing one frozen Qwen decoder, scored per candidate, calibrated, and routed to execute or escalate" width="1000" height="840" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>ANT architecture: state, question and candidates encoded by two encoders sharing one frozen Qwen decoder, scored per candidate, calibrated, and routed to execute or escalate</figcaption>
+</figure>
 <p>Two encoders share one frozen Qwen3.5 decoder. The context encoder embeds state and
 question; the candidate encoder embeds each candidate. A scoring function turns the pair
 into one logit per candidate, a softmax with a fitted temperature turns logits into
@@ -93,19 +98,37 @@ trains 1,053,696 out of 753 million. Three epochs, batch size 8, learning rate 2
 the same recipe for both, so the comparison below is between backbones rather than between
 training runs. On a Kaggle T4 an epoch takes about 19 minutes for the 4B head and 9 minutes
 for the 0.8B one.</p>
-<p><img src="/img/charts/01-training-curves.png" alt="Training curves for ANT-4B and ANT-08B: validation accuracy rising across three epochs, validation loss falling on a log scale"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/01-training-curves.png" data-zoom-alt="Training curves for ANT-4B and ANT-08B: validation accuracy rising across three epochs, validation loss falling on a log scale" aria-label="Enlarge image: Training curves for ANT-4B and ANT-08B: validation accuracy rising across three epochs, validation loss falling on a log scale">
+    <img src="/img/charts/01-training-curves.png" alt="Training curves for ANT-4B and ANT-08B: validation accuracy rising across three epochs, validation loss falling on a log scale" width="1520" height="608" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Training curves for ANT-4B and ANT-08B: validation accuracy rising across three epochs, validation loss falling on a log scale</figcaption>
+</figure>
 <p>Train loss falls to about 0.005 for both models while validation loss keeps falling much
 more slowly. The head has enough capacity to memorize the training rows, so the validation
 curve is the honest one. The 0.8B model ends ahead on validation accuracy (0.757 against
 0.731), which makes the next chart more interesting.</p>
 <h2>Held-out results: the 4B model earns its size on the hard cases</h2>
-<p><img src="/img/charts/02-quality-test-ood.png" alt="Test and OOD accuracy and ECE for ANT-4B and ANT-08B"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/02-quality-test-ood.png" data-zoom-alt="Test and OOD accuracy and ECE for ANT-4B and ANT-08B" aria-label="Enlarge image: Test and OOD accuracy and ECE for ANT-4B and ANT-08B">
+    <img src="/img/charts/02-quality-test-ood.png" alt="Test and OOD accuracy and ECE for ANT-4B and ANT-08B" width="1520" height="608" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Test and OOD accuracy and ECE for ANT-4B and ANT-08B</figcaption>
+</figure>
 <p>On the 648-row test split, ANT-4B reaches 0.739 accuracy with ECE 0.0555; ANT-08B reaches
 0.674 with ECE 0.0609. On the out-of-distribution split both drop (0.597 and 0.570) and
 calibration degrades more for the small model (ECE 0.123 against 0.220). That OOD gap is the
 case the escalation policy exists for: when confidence falls below the fitted threshold,
 the model hands the decision back instead of guessing.</p>
-<p><img src="/img/charts/03-per-use-case.png" alt="Per-use-case test accuracy for ANT-4B and ANT-08B"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/03-per-use-case.png" data-zoom-alt="Per-use-case test accuracy for ANT-4B and ANT-08B" aria-label="Enlarge image: Per-use-case test accuracy for ANT-4B and ANT-08B">
+    <img src="/img/charts/03-per-use-case.png" alt="Per-use-case test accuracy for ANT-4B and ANT-08B" width="1280" height="1040" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Per-use-case test accuracy for ANT-4B and ANT-08B</figcaption>
+</figure>
 <p>The per-use-case chart is where the aggregate gap comes from. The 0.8B model is competitive
 or better on several routing and classification tasks (<code>order_intent</code>, <code>document_type</code>,
 <code>lead_quality</code>, <code>meeting_action</code>, <code>richiesta_assistenza_it</code>). It falls apart on the tasks
@@ -154,7 +177,13 @@ single-pass encode (context and all candidates through the backbone in one forwa
 reused instead of recompiled. Loading plain fp16 without <code>device_map</code> also
 mattered: the <code>device_map=&quot;mps&quot;</code> path crashed on this stack (a silent SIGTRAP in malloc),
 and the plain load is what ships.</p>
-<p><img src="/img/charts/04-latency-mps.png" alt="ANT-4B latency on Apple M3: warm encode latency against input tokens for the shipped config and two quantized configurations"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/04-latency-mps.png" data-zoom-alt="ANT-4B latency on Apple M3: warm encode latency against input tokens for the shipped config and two quantized configurations" aria-label="Enlarge image: ANT-4B latency on Apple M3: warm encode latency against input tokens for the shipped config and two quantized configurations">
+    <img src="/img/charts/04-latency-mps.png" alt="ANT-4B latency on Apple M3: warm encode latency against input tokens for the shipped config and two quantized configurations" width="1280" height="736" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>ANT-4B latency on Apple M3: warm encode latency against input tokens for the shipped config and two quantized configurations</figcaption>
+</figure>
 <p>Warm medians went from ~13,000 ms to 372 ms on a 14-token input and 373 ms on 53 tokens,
 about 8x. Longer inputs still cost: 1,446 ms at 210 tokens and 2,866 ms at 418. The first
 <code>predict()</code> call takes 1,681 ms because it compiles the bucket shapes.</p>
@@ -169,7 +198,13 @@ MLX backend, not more PyTorch tuning.</p>
 gate on 40 test rows went from 0.725 to 0.325 with 27 of 40 argmax flips; per-row
 probability deltas came back NaN. Isolating the failure showed hidden states that are all
 zero under fp16 and NaN under bf16, while the same unquantized load is sane either way.</p>
-<p><img src="/img/charts/05-metal-8bit-gate.png" alt="Metal 8-bit quantization: accuracy gate failure, hidden-state breakdown and memory residency"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/05-metal-8bit-gate.png" data-zoom-alt="Metal 8-bit quantization: accuracy gate failure, hidden-state breakdown and memory residency" aria-label="Enlarge image: Metal 8-bit quantization: accuracy gate failure, hidden-state breakdown and memory residency">
+    <img src="/img/charts/05-metal-8bit-gate.png" alt="Metal 8-bit quantization: accuracy gate failure, hidden-state breakdown and memory residency" width="1920" height="608" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Metal 8-bit quantization: accuracy gate failure, hidden-state breakdown and memory residency</figcaption>
+</figure>
 <p>The evidence says this is not our loading code. On a tiny locally built Qwen3.5 text model
 the same quantizer and kernel are numerically correct (max deviation 5.08e-02, no zeros, no
 NaN), so the garbage is specific to the real 4B shapes. Two more findings from the same
@@ -190,14 +225,26 @@ nothing; and hidden states had to be cast to <code>mx.float32</code> before conv
 otherwise the head scores garbage. Both are fixed and covered by tests.</p>
 <p>Then we converted the 0.8B checkpoint at three precision levels and compared hidden states
 against the unquantized MLX reference.</p>
-<p><img src="/img/charts/06-mlx-quantization.png" alt="MLX quantization smoke on the 0.8B model: model size on disk, hidden-state drift and pooled cosine similarity"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/06-mlx-quantization.png" data-zoom-alt="MLX quantization smoke on the 0.8B model: model size on disk, hidden-state drift and pooled cosine similarity" aria-label="Enlarge image: MLX quantization smoke on the 0.8B model: model size on disk, hidden-state drift and pooled cosine similarity">
+    <img src="/img/charts/06-mlx-quantization.png" alt="MLX quantization smoke on the 0.8B model: model size on disk, hidden-state drift and pooled cosine similarity" width="1920" height="608" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>MLX quantization smoke on the 0.8B model: model size on disk, hidden-state drift and pooled cosine similarity</figcaption>
+</figure>
 <p>8-bit is plausible: the folder shrinks from 1.4 GB to 782 MB and pooled cosine similarity
 of the hidden states stays at 0.9953. 4-bit is much lighter at 424 MB but the
 representations drift (cosine 0.7436), so it is marked experimental and disabled. These are
 hidden-state diagnostics, not decision-quality results: 8-bit replaces the default only
 after it passes the same accuracy gate as above, run against a Colab-trained ANT head.</p>
 <h2>What a decision looks like in the playground</h2>
-<p><img src="/img/playground.png" alt="The Semantique Playground serving ANT-4B: a support ticket routed to the billing team with calibrated probabilities and an escalate verdict"></p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/playground.png" data-zoom-alt="The Semantique Playground serving ANT-4B: a support ticket routed to the billing team with calibrated probabilities and an escalate verdict" aria-label="Enlarge image: The Semantique Playground serving ANT-4B: a support ticket routed to the billing team with calibrated probabilities and an escalate verdict">
+    <img src="/img/playground.png" alt="The Semantique Playground serving ANT-4B: a support ticket routed to the billing team with calibrated probabilities and an escalate verdict" width="1908" height="988" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>The Semantique Playground serving ANT-4B: a support ticket routed to the billing team with calibrated probabilities and an escalate verdict</figcaption>
+</figure>
 <p>The playground is a FastAPI server plus a Vite interface. You point it at one or more
 checkpoint directories, it lists their models, and each request runs through the same
 <code>ANTPredictor</code> the Python API uses. The screenshot shows a support ticket routed to the
@@ -212,7 +259,7 @@ MLX 8-bit variant is waiting on its accuracy gate. The experiment log in each re
 <a href="https://github.com/semantique-team/ant-08b/blob/main/EXPERIMENTS.md">ANT-08B</a>) lists what
 comes next: scorer comparisons against dot product, candidate-count scaling, cached
 candidate batches and multilingual calibration drift.</p>
-<h2>Links</h2>
+<section class="sources"><h2>Sources</h2>
 <ul>
 <li><a href="https://github.com/semantique-team/ant-4b">github.com/semantique-team/ant-4b</a> — ANT-4B
 model, training scripts, checkpoints</li>
@@ -223,14 +270,30 @@ FastAPI serving layer and web interface</li>
 <li><a href="https://huggingface.co/Qwen/Qwen3.5-4B">Qwen3.5-4B</a> and
 <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B">Qwen3.5-0.8B</a> — the frozen backbones</li>
 </ul>
-
+</section>
       </div>
+
+      <nav class="article-nav" aria-label="More articles">
+        <a class="article-nav-link is-prev" href="/articles/system-one-models.html">
+          <span class="article-nav-label">Previous article</span>
+          <span class="article-nav-title">What are System 1 models?</span>
+        </a>
+        <span class="article-nav-spacer" aria-hidden="true"></span>
+      </nav>
     </main>
 
-    <footer class="site-footer shell article-footer">
+    <dialog class="lightbox" id="figure-lightbox" aria-label="Enlarged figure">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button" aria-label="Close enlarged figure">Close</button>
+        <img class="lightbox-img" src="" alt="" />
+        <p class="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <footer class="site-footer page-shell article-footer">
       <a class="footer-brand" href="/">semantique.</a>
       <span>AI engineering lab</span>
-      <a class="footer-back" href="/articles/">← Back to all articles</a>
+      <a class="footer-back" href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> Back to all articles</a>
     </footer>
   </body>
 </html>

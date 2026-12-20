@@ -37,14 +37,14 @@ body {
 }
 
 .hero h1 {
-  max-width: 11em;
+  max-width: 12em;
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(4rem, 8.2vw, 7.9rem);
+  font-size: clamp(3.8rem, 7.6vw, 7.2rem);
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 0.92;
+  line-height: 0.94;
   overflow-wrap: break-word;
 }
 
@@ -103,10 +103,10 @@ body {
 .mark-stage {
   position: relative;
   display: grid;
-  min-height: 356px;
+  min-height: 296px;
   place-items: center;
   overflow: hidden;
-  margin-block: 14px 18px;
+  margin-block: 14px 16px;
   border: 1px solid rgb(244 240 230 / 18%);
   background: var(--panel-2);
 }
@@ -161,6 +161,48 @@ body {
   right: 26px;
   bottom: 24px;
   color: var(--signal-light);
+}
+
+.panel-links-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-row-link {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  transition: color 160ms ease;
+}
+
+.panel-row-link + .panel-row-link {
+  border-top: 1px solid rgb(244 240 230 / 14%);
+}
+
+.panel-row-link p {
+  margin: 4px 0 0;
+  color: var(--on-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color 160ms ease;
+}
+
+.panel-row-link:hover p {
+  color: var(--signal-light);
+}
+
+.panel-row-link:hover .panel-arrow {
+  border-color: var(--signal-light);
+  background: var(--signal-light);
+  color: var(--paper);
+}
+
+.panel-row-link:hover .panel-arrow svg {
+  transform: translateX(3px);
 }
 
 .panel-bottomline {
@@ -320,6 +362,14 @@ body {
   color: var(--body);
   font-size: 15px;
   line-height: 1.65;
+}
+
+.focus-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 18px;
 }
 
 .focus-tags {
@@ -578,8 +628,8 @@ body {
   }
 
   .hero-panel {
-    max-width: 460px;
-    justify-self: start;
+    max-width: 560px;
+    justify-self: center;
   }
 
   .lab-section {
@@ -641,7 +691,7 @@ body {
   }
 
   .mark-stage {
-    min-height: 290px;
+    min-height: 248px;
   }
 
   .spider-mark {
