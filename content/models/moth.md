@@ -2,8 +2,8 @@
 family: Moth
 family_slug: moth
 type: stt
-family_summary: Two Italian + English code-switching speech-to-text models built on Whisper encoders and CTC heads: Moth 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB. Both run on CPU and in a browser tab, keeping audio local.
-name: Moth 0.8.1
+family_summary: Two Italian + English code-switching speech-to-text models built on Whisper encoders and CTC heads: Moth-20 (moth-stt 0.8.1) at 19.7 MB and MOTH-50 at 49.2 MB. Both run on CPU and in a browser tab, keeping audio local.
+name: Moth-20
 slug: moth
 parameters_exact: 11,575,169
 panel_note: Held-out S3: 24.96 WER / 51.27 ETA. Rare-term ETA: 46.9%.
@@ -20,7 +20,7 @@ demo: https://semantique-team-moth-demo.static.hf.space
 card: https://huggingface.co/semantique-team/moth-stt
 paper: https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf
 paper_source: https://github.com/semantique-team/moth-stt/blob/main/paper/main.tex
-paper_title: "Moth: A 19.7 MB Italian–English Code-Switching Speech Recognizer Built on a Pretrained Whisper-Tiny Encoder"
+paper_title: "Moth-20: A 19.7 MB Italian–English Code-Switching Speech Recognizer Built on a Pretrained Whisper-Tiny Encoder"
 paper_author: Tancredi Bosi, Semantique
 paper_date: November 2026
 experiments: 41

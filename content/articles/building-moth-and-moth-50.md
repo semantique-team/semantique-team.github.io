@@ -1,7 +1,7 @@
 ---
-title: Building Moth and MOTH-50
+title: Building Moth-20 and MOTH-50
 subtitle: Two sub-50 MB code-switching speech models, and what actually moved the numbers.
-summary: The development log of Moth 0.8.1 (19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.
+summary: The development log of Moth-20 (moth-stt 0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.
 date: 2026-12-21
 eyebrow: Notes from the lab
 ---
@@ -15,7 +15,7 @@ the exact granularity at which the switch happens.
 We built two open-source, encoder-only CTC models for that setting and kept every required
 runtime asset strictly local, running on CPU and inside a browser tab through ONNX Runtime Web:
 
-- **Moth 0.8.1** (`moth-stt`, under 25 MB, shipped inside a 20 MB ceiling at **19.7 MB**) —
+- **Moth-20** (`moth-stt` 0.8.1, shipped inside a 20 MB ceiling at **19.7 MB**) —
   [github.com/semantique-team/moth-stt](https://github.com/semantique-team/moth-stt) ·
   [weights](https://huggingface.co/semantique-team/moth-stt) ·
   [live demo](https://semantique-team-moth-demo.static.hf.space)
@@ -47,7 +47,7 @@ recovered **6.85 WER points on T-600** (`32.77% → 25.92%`, CI `[−7.94, −5.
 **8.77 points on T-S3** (`35.43% → 26.66%`, CI `[−11.13, −6.50]`) by stopping the beam from
 under-emitting.
 
-| Component | Moth 0.8.1 (`moth-stt`) | MOTH-50 (`0.9.8-e023-r1`) |
+| Component | Moth-20 (`moth-stt` 0.8.1) | MOTH-50 (`0.9.8-e023-r1`) |
 | --- | --- | --- |
 | Backbone + extra blocks | Whisper-tiny (4 blocks, width 384) + 2 blocks | Whisper-base (6 blocks, width 512) + 6 blocks |
 | Acoustic parameters | 11,575,169 (11.6 M) | 39,259,649 (39.3 M) |
@@ -83,7 +83,7 @@ an Italian clip and an English clip into one sequence (110 hours of switch expos
 inventing synthetic audio. Second, half of Common Voice Italian is mixed once with MUSAN noise
 and room tone at fixed SNRs so the noisy exposure stays deterministic across epochs. The small
 recorded gold set (from speakers S1 and S2) is oversampled **×50** inside each epoch, bringing
-total exposure to 589.55 h for Moth 0.8.1 and 595.7 h for MOTH-50.
+total exposure to 589.55 h for Moth-20 and 595.7 h for MOTH-50.
 
 MOTH-50's winning run (`E-023 R1 seed 0`: 40,000 optimizer steps, ≈2.97 epochs, encoder LR
 `3e-5`, head LR `3e-4`, EMA `0.9998`, bf16) trained entirely on **one Apple M5 Pro laptop with
@@ -95,14 +95,14 @@ after 4,000 steps.
 
 ## Held-out results: what the extra 30 MB buys
 
-![Moth 0.8.1 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks](/img/charts/07-moth-wer.png)
+![Moth-20 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks](/img/charts/07-moth-wer.png)
 
 All product numbers below use the published INT8 ONNX packages and the frozen decoder (`beam 12`,
 `top_k 10`, `lm_weight 0.55`, `token_bonus 2.7`). **WER** is normalized word error rate (lower is
 better); **ETA** is English-term accuracy — the share of annotated English-origin words
 reproduced exactly (higher is better).
 
-| Evaluation set | n | Moth 0.8.1 (WER / ETA) | MOTH-50 (WER / ETA) | Notes |
+| Evaluation set | n | Moth-20 (WER / ETA) | MOTH-50 (WER / ETA) | Notes |
 | --- | --- | --- | --- | --- |
 | dev-macro (MLS-IT + LS-EN dev) | 3,939 | — | 14.33% / — | IT 19.50% / EN 9.15% |
 | S1-dev (held-out S1 takes) | 960 | — | 13.38% / 75.15% | S1 voice, never trained on |
@@ -115,7 +115,7 @@ reproduced exactly (higher is better).
 | FLEURS-EN test (filtered) | 525 | 49.81% / — | 28.20% / — | Report-only, read once |
 | CS-FLEURS-READ IT–EN | 176 | — | 34.81% / — | 95% CI 32.89–36.81, 1 speaker, CC-BY-NC |
 
-On the repeated T-600 read, moving from Moth 0.8.1 (19.7 MB) to MOTH-50 (49.2 MB) cuts WER
+On the repeated T-600 read, moving from Moth-20 (19.7 MB) to MOTH-50 (49.2 MB) cuts WER
 nearly in half (**24.08% → 12.30%**) and lifts ETA by almost 23 points (**55.23% → 78.14%**).
 Within the MOTH-50 line itself, the final `E-023 R1` checkpoint with the clean `E-034c` LM also
 cleared the pre-declared T-600 guard over the earlier `E-005 + E-034c` release (`0.9.6-e034c`:
@@ -143,7 +143,7 @@ unmatched in pretraining data, parameters and compute:
 
 | System | Artifact size | T-600 WER | T-600 ETA | FLEURS-IT | FLEURS-EN | CS-FLEURS |
 | --- | --- | --- | --- | --- | --- | --- |
-| Moth 0.8.1 | 19.7 MB | 24.08% | 55.23% | 20.16% | 49.81% | — |
+| Moth-20 | 19.7 MB | 24.08% | 55.23% | 20.16% | 49.81% | — |
 | **MOTH-50** | **49.2 MB** | **12.30%** | **78.14%** | **11.83%** | **28.20%** | **34.81%** |
 | Whisper large-v3-turbo (forced `it`) | 1.62 GB | 10.15% | 80.54% | — | — | 9.99% |
 | Whisper large-v3-turbo (auto) | 1.62 GB | 11.96% | 84.76% | 2.30% | 4.35% | 10.06% |
@@ -180,7 +180,7 @@ zero, while T-S3 and FLEURS stayed statistical ties. That gain had a trade-off: 
 presence landed at **432/817** against a gate of ≥431, confirming that rare-term recall was
 bought partly from common-term margin.
 
-![Moth 0.8.1 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB](/img/charts/09-moth-noise.png)
+![Moth-20 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB](/img/charts/09-moth-noise.png)
 
 Noise robustness was re-checked with the exact same `fp32` `E-028` checkpoint, 100 S3 clips,
 pool and seed, changing only the LM. Every condition from clean (20.03%) down to 5 dB SNR
@@ -198,7 +198,7 @@ four-gram overlap, versus 9.75% on T-600). Every pre-`E-034c` `S1-dev` figure wa
 optimistic by roughly 2 pp. We rebuilt the LM cleanly (`E-034c`), withdrew the earlier `E-034 B`
 and `E-011` `S1-dev` figures as product evidence, and added `R-S1-cal` as a frozen ranking set.
 A second, smaller erratum followed in packaging: `0.9.7-e023-r1`'s `NOTICE` mistakenly credited
-Moth 0.8.1's LM; `0.9.8-e023-r1` fixed the notice with byte-identical runtime assets (`D37`).
+Moth-20's LM; `0.9.8-e023-r1` fixed the notice with byte-identical runtime assets (`D37`).
 
 Both model lines ended not because we ran out of ideas, but because pre-registered gates
 rejected the remaining ones:
@@ -236,7 +236,7 @@ and executes the same prefix-beam + trigram-LM decoder.
 
 Measured costs on Apple Silicon (Chrome/WASM):
 
-- **Moth 0.8.1**: passes 4/4 Chromium acceptance configurations. Median throughput on the
+- **Moth-20**: passes 4/4 Chromium acceptance configurations. Median throughput on the
   0.8.1 acceptance fixture is **46.69×** (isolated, auto), **46.23×** (4 threads, isolated),
   **25.10×** (1 thread, isolated) and **24.83×** (non-isolated auto). On the 3,939-clip dev set
   with the same `E-028` checkpoint and `0.8.1` LM (`E-037`), INT8 quantization costs
@@ -264,13 +264,13 @@ Every claim in both repositories stops at the same evidence boundary:
 2. **One external mixed speaker.** `CS-FLEURS-READ` (176 utterances, CC-BY-NC-4.0, test-only,
    transcripts not redistributed) comes from a single speaker. It is a sanity check, not a
    speaker range.
-3. **Pure English is weak.** 49.81% WER on FLEURS-EN for Moth 0.8.1 and 28.20% for MOTH-50.
+3. **Pure English is weak.** 49.81% WER on FLEURS-EN for Moth-20 and 28.20% for MOTH-50.
    These are Italian–English code-switching models, not bilingual recognizers.
 4. **Formatting and noise limits.** Output is always lowercase and unpunctuated, numbers are
    spelled out in Italian, recordings are capped at 30 seconds, there is no user glossary or
    keyterm injection, and Silero VAD stops silence and steady noise — not music, which can
    still hallucinate words.
-5. **Small seed coverage.** Moth 0.8.1 ships a single seed per configuration; MOTH-50 ran two
+5. **Small seed coverage.** Moth-20 ships a single seed per configuration; MOTH-50 ran two
    seeds for `E-023 R1` (differing by 0.06 pp dev-macro and 0.82 pp `S1-dev`), selecting seed 0
    on `R-S1-cal` pooled ETA before the T-600 guard.
 
@@ -280,14 +280,14 @@ both static demos and full model cards are live below.
 
 ## Sources
 
-- [github.com/semantique-team/moth-stt](https://github.com/semantique-team/moth-stt) — Moth
-  0.8.1 source, experiment log and [preprint PDF](https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf)
+- [github.com/semantique-team/moth-stt](https://github.com/semantique-team/moth-stt) — Moth-20
+  (`0.8.1`) source, experiment log and [preprint PDF](https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf)
 - [github.com/semantique-team/moth-50](https://github.com/semantique-team/moth-50) — MOTH-50
   source, [`MODEL_CARD.md`](https://github.com/semantique-team/moth-50/blob/main/MODEL_CARD.md),
   [`v0.9.8-e023-r1` release](https://github.com/semantique-team/moth-50/releases/tag/v0.9.8-e023-r1)
   and [preprint PDF](https://github.com/semantique-team/moth-50/blob/main/paper/main.pdf)
 - [huggingface.co/semantique-team/moth-stt](https://huggingface.co/semantique-team/moth-stt) and
-  [live demo](https://semantique-team-moth-demo.static.hf.space) — Moth 0.8.1 weights and browser app
+  [live demo](https://semantique-team-moth-demo.static.hf.space) — Moth-20 (`0.8.1`) weights and browser app
 - [huggingface.co/semantique-team/moth-50](https://huggingface.co/semantique-team/moth-50) and
   [live demo](https://semantique-team-moth-50-demo.static.hf.space) — MOTH-50 weights and browser app
 - [huggingface.co/datasets/semantique-team/moth-cs](https://huggingface.co/datasets/semantique-team/moth-cs) —

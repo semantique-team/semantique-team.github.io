@@ -18,8 +18,8 @@ export type Article = {
 export const articles: Article[] = [
   {
     slug: "building-moth-and-moth-50",
-    title: "Building Moth and MOTH-50",
-    summary: "The development log of Moth 0.8.1 (19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.",
+    title: "Building Moth-20 and MOTH-50",
+    summary: "The development log of Moth-20 (moth-stt 0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.",
     date: "2026-12-21",
     displayDate: "21 Dec 2026",
     readingMinutes: 14,

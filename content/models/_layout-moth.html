@@ -6,10 +6,10 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0d0b" />
-    <meta name="description" content="The Moth family: two Italian + English code-switching speech-to-text models from Semantique. Moth 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB, both running in a browser tab on CPU." />
+    <meta name="description" content="The Moth family: two Italian + English code-switching speech-to-text models from Semantique. Moth-20 (moth-stt 0.8.1) at 19.7 MB and MOTH-50 at 49.2 MB, both running in a browser tab on CPU." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Moth — Semantique" />
-    <meta property="og:description" content="The Moth family: two Italian + English code-switching speech-to-text models from Semantique. Moth 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB, both running in a browser tab on CPU." />
+    <meta property="og:description" content="The Moth family: two Italian + English code-switching speech-to-text models from Semantique. Moth-20 (moth-stt 0.8.1) at 19.7 MB and MOTH-50 at 49.2 MB, both running in a browser tab on CPU." />
     <meta property="og:site_name" content="Semantique" />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/models/models.css" />
@@ -58,13 +58,13 @@
           <h1 id="hero-title">Moth,<br /><em>two sizes.</em></h1>
           <p class="hero-lead">
             The same Italian + English code-switching job at two budgets: 19.7 MB
-            for Moth 0.8.1 and 49.2 MB for MOTH-50. Both are encoder-only CTC
+            for Moth-20 (<code>moth-stt</code> 0.8.1) and 49.2 MB for MOTH-50. Both are encoder-only CTC
             models that run on a CPU and in a browser tab, with the audio never
             leaving the machine.
           </p>
           <div class="hero-actions" data-reveal>
             <a class="button" href="{{sibling_demo}}" target="_blank" rel="noreferrer" aria-label="Try MOTH-50 (opens in a new tab)">Try MOTH-50</a>
-            <a class="text-link" href="{{demo}}" target="_blank" rel="noreferrer" aria-label="Try Moth 0.8.1 (opens in a new tab)">Try Moth 0.8.1 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg></a>
+            <a class="text-link" href="{{demo}}" target="_blank" rel="noreferrer" aria-label="Try Moth-20 (opens in a new tab)">Try Moth-20 <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg></a>
             <a class="text-link" href="#benchmarks">See the benchmarks <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25" /></svg></a>
           </div>
         </div>
@@ -87,7 +87,7 @@
             <span>beam 12</span>
           </div>
           <dl class="spec-list">
-            <div class="spec"><dt>Moth 0.8.1</dt><dd>{{package}} · {{wer_t600}} WER</dd></div>
+            <div class="spec"><dt>Moth-20</dt><dd>{{package}} · {{wer_t600}} WER</dd></div>
             <div class="spec"><dt>{{sibling_name}}</dt><dd>{{sibling_package}} · {{sibling_wer_t600}} WER</dd></div>
           </dl>
           <p class="transcript-note">
@@ -159,10 +159,10 @@
               width="1910"
               height="758"
               loading="lazy"
-              alt="Two bar charts for Moth 0.8.1: mixed Italian and English WER across T-600 and speakers S1, S2 and S3 on the left, and monolingual FLEURS-IT and FLEURS-EN WER on the right."
+              alt="Two bar charts for Moth-20 (0.8.1): mixed Italian and English WER across T-600 and speakers S1, S2 and S3 on the left, and monolingual FLEURS-IT and FLEURS-EN WER on the right."
             />
             <figcaption>
-              Moth 0.8.1 word error rate (WER) across the mixed T-600 read (all
+              Moth-20 (0.8.1) word error rate (WER) across the mixed T-600 read (all
               speakers and per-voice splits, with S3 held out) and monolingual
               FLEURS-IT and FLEURS-EN benchmarks.
             </figcaption>
@@ -178,7 +178,7 @@
                 alt="Two bar charts tracking Moth 0.7.0, 0.8.0 and 0.8.1 on rare English terms: aligned ETA rising from 22.2% to 46.9%, and utterances containing rare terms rising from 8/47 to 24/47."
               />
               <figcaption>
-                Moth 0.8.1 rare English-term progression from 0.7.0 to 0.8.1:
+                Moth-20 rare English-term progression from 0.7.0 to 0.8.1:
                 aligned ETA (81 occurrences) and rare terms present (47
                 utterances).
               </figcaption>
@@ -190,10 +190,10 @@
                 width="1398"
                 height="662"
                 loading="lazy"
-                alt="Line chart of Moth 0.8.1 WER on a controlled noise curve from clean audio at 20.0% up to 5 dB SNR at 40.4%."
+                alt="Line chart of Moth-20 (0.8.1) WER on a controlled noise curve from clean audio at 20.0% up to 5 dB SNR at 40.4%."
               />
               <figcaption>
-                Moth 0.8.1 WER on a controlled signal-to-noise curve: 20.0%
+                Moth-20 (0.8.1) WER on a controlled signal-to-noise curve: 20.0%
                 clean, rising to 24.3% at 20 dB and 40.4% at 5 dB.
               </figcaption>
             </figure>
@@ -214,7 +214,7 @@
 
         <div class="figure-split">
           <div class="limits" data-reveal>
-            <h3>Moth 0.8.1</h3>
+            <h3>Moth-20</h3>
             <ul>
               <li>
                 Pure English is weak: {{wer_fleurs_en}} WER on FLEURS-EN. This is
@@ -331,7 +331,7 @@
               />
             </div>
             <p class="stage-caption">
-              <span data-stage-caption>Moth 0.8.1 path; MOTH-50 uses the same recipe with a larger encoder.</span>
+              <span data-stage-caption>Moth-20 path; MOTH-50 uses the same recipe with a larger encoder.</span>
               <a class="text-link" href="{{card}}" target="_blank" rel="noreferrer" aria-label="Full model card (opens in a new tab)">Full model card <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg></a>
             </p>
           </div>
@@ -422,7 +422,7 @@
               <span>{{sibling_package}} package in the browser</span>
             </li>
             <li>
-              <a href="{{demo}}" target="_blank" rel="noreferrer" aria-label="Moth 0.8.1 demo (opens in a new tab)">Moth 0.8.1 demo</a>
+              <a href="{{demo}}" target="_blank" rel="noreferrer" aria-label="Moth-20 demo (opens in a new tab)">Moth-20 demo</a>
               <span>{{package}} package in the browser</span>
             </li>
             <li>
@@ -430,7 +430,7 @@
               <span>Model card, int8 graph, LM and VAD</span>
             </li>
             <li>
-              <a href="{{weights}}" target="_blank" rel="noreferrer" aria-label="Moth 0.8.1 weights (opens in a new tab)">Moth 0.8.1 weights</a>
+              <a href="{{weights}}" target="_blank" rel="noreferrer" aria-label="Moth-20 weights (opens in a new tab)">Moth-20 weights</a>
               <span>Model card, int8 graph, LM and VAD</span>
             </li>
             <li>
@@ -446,7 +446,7 @@
 
         <div class="package-pair">
           <div class="package-panel" data-reveal>
-            <h3>Moth 0.8.1 package</h3>
+            <h3>Moth-20 package</h3>
             <dl class="spec-list package-list">
               <div class="spec"><dt>model.int8.onnx</dt><dd>11.9 MB</dd></div>
               <div class="spec"><dt>lm_bpe3.bin</dt><dd>5.4 MB</dd></div>
