@@ -105,7 +105,7 @@ function App() {
       </header>
 
       <main id="main">
-        <section className="hero page-shell" id="top" aria-labelledby="hero-title">
+        <section className="hero page-shell" id="top" aria-labelledby="hero-title" data-rail-label="Semantique">
           <div className="hero-copy">
             <p className="eyebrow"><span className="status-dot" /> AI engineering lab</p>
             <h1 id="hero-title">
