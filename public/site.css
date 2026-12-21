@@ -163,9 +163,11 @@ button:focus-visible {
 .site-nav a {
   position: relative;
   display: inline-flex;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
-  padding-inline: 6px;
+  justify-content: center;
+  padding-inline: 8px;
   color: var(--body);
   font-size: 15px;
   font-weight: 600;
@@ -356,6 +358,9 @@ button:focus-visible {
 }
 
 .footer-brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 26px;
@@ -465,6 +470,15 @@ button:focus-visible {
     border-bottom: 1px solid var(--ink);
     background: var(--paper);
     box-shadow: 0 18px 40px rgb(0 0 0 / 60%);
+  }
+
+  .js .nav-open::after {
+    position: fixed;
+    z-index: -1;
+    inset: 64px 0 0 0;
+    background: rgb(7 8 5 / 72%);
+    pointer-events: none;
+    content: '';
   }
 
   .js .nav-open .site-nav {

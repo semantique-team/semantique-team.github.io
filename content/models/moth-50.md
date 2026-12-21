@@ -20,6 +20,7 @@ demo: https://semantique-team-moth-50-demo.static.hf.space
 card: https://huggingface.co/semantique-team/moth-50
 release: https://github.com/semantique-team/moth-50/releases/tag/v0.9.8-e023-r1
 package: 49.2 MB
+decoding: beam 12 · LM 0.55
 package_bytes: 49,204,097
 remaining_bytes: 795,903
 wer_t600: 12.2993

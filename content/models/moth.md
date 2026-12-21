@@ -2,7 +2,7 @@
 family: Moth
 family_slug: moth
 type: stt
-family_summary: A 19.7 MB speech-to-text model for Italian speech with English terms inside it. It runs in a browser tab, on a CPU, and the audio never leaves the machine. MOTH-50, the 49.2 MB sibling, is also published.
+family_summary: Two Italian + English code-switching speech-to-text models built on Whisper encoders and CTC heads: Moth 0.8.1 at 19.7 MB and MOTH-50 at 49.2 MB. Both run on CPU and in a browser tab, keeping audio local.
 name: Moth 0.8.1
 slug: moth
 parameters_exact: 11,575,169
@@ -38,6 +38,7 @@ wer_fleurs_it: 20.16
 wer_fleurs_en: 49.81
 rare_eta: 46.9
 package: 19.7 MB
+decoding: beam 12 · LM 0.55
 browser_wer: 24.80
 browser_eta: 54.36
 browser_cost: 0.72

@@ -16,6 +16,10 @@ const people = [
   },
 ]
 
+function keepModelIds(text: string) {
+  return text.replace(/\b(ANT|MOTH)-([0-9A-Za-z]+)\b/g, '$1\u2011$2')
+}
+
 function ArrowIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
@@ -112,8 +116,10 @@ function App() {
               text="Semantique is a small lab exploring how large language models can be applied to practical problems in new ways."
               animateBy="words"
               direction="top"
-              delay={90}
-              stepDuration={0.32}
+              delay={28}
+              distance={16}
+              blur={6}
+              stepDuration={0.28}
               threshold={0.1}
             />
             <a className="text-link" href="#lab">
@@ -121,27 +127,34 @@ function App() {
             </a>
           </div>
 
-          <div className="hero-panel on-ink" aria-label="Current experiment: System 1 models">
+          <div className="hero-panel on-ink" aria-label="Published models: ANT and Moth">
             <div className="panel-topline">
-              <span>Semantique / Lab notes</span>
-              <span className="panel-index">01</span>
+              <span>Semantique / Models</span>
+              <span className="panel-index">02</span>
             </div>
             <div className="mark-stage">
-              <span className="stage-label">Current experiment</span>
+              <span className="stage-label">Active tracks</span>
               <img className="spider-mark" src="/favicon.png" alt="" />
-              <span className="stage-coordinate">S · 01</span>
+              <span className="stage-coordinate">ANT · MOTH</span>
             </div>
-            <div className="panel-bottomline">
-              <div>
-                <span className="micro-label">Focus</span>
-                <p>System 1 models</p>
-              </div>
-              <a
-                className="panel-arrow"
-                href="/models/ant/"
-                aria-label="See the ANT models (opens the model gallery)"
-              >
-                <ArrowIcon />
+            <div className="panel-links-stack">
+              <a className="panel-row-link" href="/models/ant/">
+                <div>
+                  <span className="micro-label">Decision</span>
+                  <p>ANT System 1 models</p>
+                </div>
+                <span className="panel-arrow" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
+              </a>
+              <a className="panel-row-link" href="/models/moth/">
+                <div>
+                  <span className="micro-label">Speech-to-text</span>
+                  <p>Moth IT + EN models</p>
+                </div>
+                <span className="panel-arrow" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
               </a>
             </div>
           </div>
@@ -169,17 +182,27 @@ function App() {
             </p>
             <div className="focus-card">
               <div className="focus-card-heading">
-                <span className="micro-label">Current experiment</span>
+                <span className="micro-label">Current tracks</span>
                 <span className="focus-spark" aria-hidden="true">✳</span>
               </div>
-              <h3>System 1 models</h3>
+              <h3>Small open models, built to run locally</h3>
               <p>
-                We are currently experimenting with System 1 models using
-                open-source language models.
+                We are building two families: System 1 decision models (ANT) for
+                calibrated routing, and compact Italian + English speech-to-text
+                models (Moth) that run in a browser tab.
               </p>
+              <div className="focus-links">
+                <a className="text-link" href="/models/ant/">
+                  ANT family <ArrowIcon />
+                </a>
+                <a className="text-link" href="/models/moth/">
+                  Moth family <ArrowIcon />
+                </a>
+              </div>
               <div className="focus-tags" aria-label="Research focus">
                 <span>Open source</span>
-                <span>Language models</span>
+                <span>Decision models</span>
+                <span>Speech-to-text</span>
               </div>
             </div>
           </div>
@@ -239,7 +262,7 @@ function App() {
             <div className="articles-list">
               <a className="article-row" href={latestArticle.href}>
                 <span className="article-row-copy">
-                  <span className="article-title">{latestArticle.title}</span>
+                  <span className="article-title">{keepModelIds(latestArticle.title)}</span>
                   <span className="article-summary">{latestArticle.summary}</span>
                 </span>
                 <span className="article-cta">

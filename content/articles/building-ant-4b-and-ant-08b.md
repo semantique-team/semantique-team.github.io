@@ -1,11 +1,10 @@
 ---
 title: Building ANT-4B and ANT-08B
+subtitle: What broke along the way.
 summary: The development log of two open-source System 1 decision models: what the numbers look like, what broke on the way to a laptop, and what is still open.
 date: 2026-10-24
 eyebrow: Notes from the lab
 ---
-
-What broke along the way.
 
 ANT is a decision model. You give it a state, a question and a list of candidates, and it
 returns calibrated probabilities over those candidates plus a verdict: execute the top
@@ -209,7 +208,7 @@ MLX 8-bit variant is waiting on its accuracy gate. The experiment log in each re
 comes next: scorer comparisons against dot product, candidate-count scaling, cached
 candidate batches and multilingual calibration drift.
 
-## Links
+## Sources
 
 - [github.com/semantique-team/ant-4b](https://github.com/semantique-team/ant-4b) — ANT-4B
   model, training scripts, checkpoints

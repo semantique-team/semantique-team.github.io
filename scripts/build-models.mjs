@@ -48,7 +48,10 @@ import { marked } from 'marked'
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const sourceDir = path.join(root, 'content', 'models')
 const outDir = path.join(root, 'public', 'models')
-const PLAYGROUND = 'https://github.com/semantique-team/playground'
+const ARROW_SVG =
+  '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25" /></svg>'
+const EXTERNAL_SVG =
+  '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg>'
 
 main().catch((error) => {
   console.error('[models] build failed')
@@ -143,19 +146,21 @@ async function main() {
     await writeFile(path.join(outDir, slug, 'index.html'), page, 'utf8')
   }
 
-  // The directory at /models/: one row per family, filtered by family type.
-  const familiesByType = new Map()
-  for (const [, members] of families) {
-    const type = members[0].type
-    if (!familiesByType.has(type)) familiesByType.set(type, [])
-    familiesByType.get(type).push(members)
-  }
-  const cardsFor = (type) =>
-    (familiesByType.get(type) || []).map((members) => renderCard(members)).join('\n          ')
+  // The directory at /models/: one article card per family, all visible by default.
+  const allCards = Array.from(families.values())
+    .map((members) => renderCard(members))
+    .join('\n          ')
+  const countDecision = Array.from(families.values()).filter((m) => m[0].type === 'decision').length
+  const countStt = Array.from(families.values()).filter((m) => m[0].type === 'stt').length
 
   await writeFile(
     path.join(outDir, 'index.html'),
-    fill(indexLayout, { cards: cardsFor('decision'), stt_cards: cardsFor('stt') }),
+    fill(indexLayout, {
+      all_cards: allCards,
+      count_all: String(families.size),
+      count_decision: String(countDecision),
+      count_stt: String(countStt),
+    }),
     'utf8',
   )
 
@@ -189,17 +194,91 @@ function renderCard(members) {
     names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
   const summary = members.find((model) => model.familySummary)?.familySummary || ''
 
-  return `<a class="family-card" href="/models/${first.familySlug}/">
+  const published = members.filter((model) => !/coming soon/i.test(model.status))
+  const stats = buildCardStats(first.type, published)
+  const quickLinks = buildCardLinks(first.type, first.familySlug, first.family, published)
+
+  return `<article class="family-card" data-family-type="${escapeHtml(first.type)}" data-reveal>
             <div class="family-card-head">
-              <span class="family-card-type" data-reveal>${escapeHtml(typeLabel)}</span>
-              <h2 class="family-card-name" data-reveal style="--reveal-delay: 60ms">${escapeHtml(first.family)} family</h2>
-              <p class="family-card-members" data-reveal style="--reveal-delay: 120ms">${list}</p>
+              <span class="family-card-type">${escapeHtml(typeLabel)}</span>
+              <h3 class="family-card-name">
+                <a class="family-card-title-link" href="/models/${escapeHtml(first.familySlug)}/">${escapeHtml(first.family)} family</a>
+              </h3>
+              <p class="family-card-members">${list}</p>
             </div>
             <div class="family-card-body">
-              <p class="family-card-summary" data-reveal style="--reveal-delay: 180ms">${escapeHtml(summary)}</p>
-              <span class="family-card-cta" data-reveal style="--reveal-delay: 240ms">Open the ${escapeHtml(first.family)} family <span aria-hidden="true">→</span></span>
+              <p class="family-card-summary">${escapeHtml(summary)}</p>
+              <dl class="family-stats">
+${stats.map(([label, value]) => `                <div class="family-stat"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('\n')}
+              </dl>
+              <div class="family-card-actions">
+                <a class="text-link" href="/models/${escapeHtml(first.familySlug)}/">Open the ${escapeHtml(first.family)} family ${ARROW_SVG}</a>
+                ${quickLinks}
+              </div>
             </div>
-          </a>`
+          </article>`
+}
+
+function buildCardStats(type, published) {
+  if (!published.length) return []
+  const first = published[0]
+  const second = published[1]
+  if (type === 'stt') {
+    const pkg = second && second.raw.package
+      ? `${first.raw.package} / ${second.raw.package}`
+      : first.raw.package || ''
+    const headline = second && second.raw.wer_t600
+      ? `${second.raw.wer_t600} WER (${second.name})`
+      : first.raw.wer_t600 ? `${first.raw.wer_t600} WER` : ''
+    const latestStatus = second ? second.status : first.status
+    return [
+      ['Packages', pkg],
+      ['T-600 best', headline],
+      ['Licence', first.licence],
+      ['Status', latestStatus],
+    ].filter(([, value]) => value)
+  }
+  const params = second ? `${first.parameters} / ${second.parameters}` : first.parameters
+  const acc = first.testAccuracy ? `${first.testAccuracy.toFixed(3)} (${first.name})` : ''
+  return [
+    ['Parameters', params],
+    ['Test accuracy', acc],
+    ['Licence', first.licence],
+    ['Status', first.status],
+  ].filter(([, value]) => value)
+}
+
+function buildCardLinks(type, familySlug, _familyName, published) {
+  const first = published[0]
+  const second = published[1]
+  if (type === 'stt') {
+    const links = []
+    const featured = second || first
+    if (featured?.raw?.demo) {
+      links.push(externalLink(featured.raw.demo, `Try ${featured.name}`))
+    }
+    if (featured?.raw?.weights) {
+      links.push(externalLink(featured.raw.weights, 'Weights'))
+    }
+    if (first?.raw?.paper) {
+      links.push(externalLink(first.raw.paper, 'Paper'))
+    }
+    return links.join('\n                ')
+  }
+  const links = [
+    externalLink('https://github.com/semantique-team/playground', 'Playground'),
+  ]
+  if (first?.article) {
+    links.push(`<a class="family-quick-link" href="${escapeHtml(first.article)}">Build log ${ARROW_SVG}</a>`)
+  }
+  if (familySlug && first?.repo) {
+    links.push(externalLink(first.repo, 'Repo'))
+  }
+  return links.join('\n                ')
+}
+
+function externalLink(href, text) {
+  return `<a class="family-quick-link" href="${escapeHtml(href)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(text)} (opens in a new tab)">${escapeHtml(text)} ${EXTERNAL_SVG}</a>`
 }
 
 function renderTab(model, index) {
@@ -254,9 +333,9 @@ function renderPanel(model, index, all) {
               <p class="panel-summary">${escapeHtml(model.summary)}</p>
               <div class="panel-body">${model.body}</div>
               <p class="panel-links">
-                <a class="text-link" href="${model.repo}">Repository</a>
-                <a class="text-link" href="${model.article}">Build log</a>
-                <a class="text-link" href="${PLAYGROUND}">Playground</a>
+                <a class="text-link" href="${escapeHtml(model.repo)}" target="_blank" rel="noreferrer" aria-label="Repository (opens in a new tab)">Repository ${EXTERNAL_SVG}</a>
+                <a class="text-link" href="${escapeHtml(model.article)}">Build log ${ARROW_SVG}</a>
+                <a class="text-link" href="https://github.com/semantique-team/playground" target="_blank" rel="noreferrer" aria-label="Playground (opens in a new tab)">Playground ${EXTERNAL_SVG}</a>
               </p>
             </div>
             <div class="panel-side">
@@ -289,8 +368,12 @@ function renderSttPanel(model, index) {
                   <span class="stat-label">${escapeHtml(label)}</span>
                 </div>`
       : ''
-  const link = (href, text) =>
-    href ? `<a class="text-link" href="${escapeHtml(href)}">${escapeHtml(text)}</a>` : ''
+  const link = (href, text, isExternal = true) =>
+    href
+      ? isExternal
+        ? `<a class="text-link" href="${escapeHtml(href)}" target="_blank" rel="noreferrer" aria-label="${escapeHtml(text)} (opens in a new tab)">${escapeHtml(text)} ${EXTERNAL_SVG}</a>`
+        : `<a class="text-link" href="${escapeHtml(href)}">${escapeHtml(text)} ${ARROW_SVG}</a>`
+      : ''
   const spec = (label, value) =>
     value
       ? `<div class="spec"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
@@ -328,7 +411,8 @@ function renderSttPanel(model, index) {
                 ${spec('Checkpoint', model.checkpoint)}
                 ${spec('Licence', model.licence)}
                 ${spec('Status', model.status)}
-                ${spec('Decoding', 'beam 12 · LM 0.55')}
+                ${spec('Decoding', raw.decoding)}
+                ${spec('Browser RTFx', raw.browser_rtfx ? `${raw.browser_rtfx}×` : '')}
               </dl>
               <div class="stt-stats">
                 ${stat(raw.wer_t600, 'WER, T-600, 600 clips')}
@@ -353,6 +437,7 @@ function renderSttBenchmarks(models) {
     ['FLEURS-EN WER, 525 clips', 'wer_fleurs_en'],
     ['S1-dev WER, 960 clips', 'wer_s1_dev'],
     ['CS-FLEURS-READ WER, 176', 'wer_cs_fleurs'],
+    ['Browser RTFx (WASM)', 'browser_rtfx'],
   ]
   const header = models
     .map((model) => `<th scope="col">${escapeHtml(model.name)}</th>`)
@@ -377,14 +462,14 @@ function renderSttBenchmarks(models) {
   const notes = []
   if (first.raw.wer_s3) {
     notes.push(
-      `${first.name}: held-out S3 ${first.raw.wer_s3} WER / ${first.raw.eta_s3} ETA.`,
+      `Published ${first.name} uses its original 5.4 MB LM (${first.raw.wer_t600} WER / ${first.raw.eta_t600} ETA on T-600; held-out S3 ${first.raw.wer_s3} WER / ${first.raw.eta_s3} ETA). Re-scoring 0.8.1 with MOTH-50's E-034c LM yields 13.70 WER / 76.13 ETA on T-600.`,
     )
   }
   if (second && second.raw.wer_s1) {
     notes.push(
       `${second.name}: S1-dev ${second.raw.wer_s1} WER / ${second.raw.eta_s1} ETA; ` +
         `CS-FLEURS-READ ${second.raw.wer_cs_fleurs} WER ` +
-        '(176 utterances, one speaker, test-only).',
+        '(176 utterances, one speaker, test-only). Values are shown at each release artifact\'s published precision.',
     )
   }
 

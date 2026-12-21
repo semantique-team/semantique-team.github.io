@@ -39,6 +39,7 @@
     <main id="main">
       <section class="hero page-shell" aria-labelledby="hero-title">
         <div class="hero-copy">
+          <p class="eyebrow"><span class="section-slash">//</span> Models</p>
           <h1 id="hero-title">The models</h1>
           <p class="hero-lead" data-reveal>
             Two families, one idea: small open models that run where the work
@@ -47,131 +48,205 @@
             49.2 MB.
           </p>
           <div class="hero-actions" data-reveal>
-            <a class="button" href="/models/ant/">See the ANT family</a>
-            <a class="text-link" href="/models/moth/">See the Moth family</a>
+            <a class="button" href="#directory">Browse families</a>
+            <a class="text-link" href="/models/ant/">ANT family <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25" /></svg></a>
+            <a class="text-link" href="/models/moth/">Moth family <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25" /></svg></a>
           </div>
         </div>
 
-        <figure class="shot-figure" data-reveal style="--reveal-delay: 130ms">
-          <div class="decision">
-            <div class="decision-head">
-              <span class="decision-model">ANT 4B</span>
-              <span class="decision-ready">ready</span>
-            </div>
-            <p class="decision-question">Which department should handle this case?</p>
-            <p class="decision-input">
-              Customer has been charged twice for the same invoice. Refund requested.
-            </p>
-            <ul class="decision-candidates">
-              <li>
-                <span class="candidate-name">Billing team</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 43.9%"></span></span>
-                <span class="candidate-value">43.9%</span>
-              </li>
-              <li>
-                <span class="candidate-name">Engineering support</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 36%"></span></span>
-                <span class="candidate-value">36.0%</span>
-              </li>
-              <li>
-                <span class="candidate-name">CS team</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 8%"></span></span>
-                <span class="candidate-value">8.0%</span>
-              </li>
-              <li>
-                <span class="candidate-name">Sales team</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 6.4%"></span></span>
-                <span class="candidate-value">6.4%</span>
-              </li>
-              <li>
-                <span class="candidate-name">InfoSec</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 3.4%"></span></span>
-                <span class="candidate-value">3.4%</span>
-              </li>
-              <li>
-                <span class="candidate-name">Counsel</span>
-                <span class="candidate-bar"><span class="candidate-fill" style="width: 2.3%"></span></span>
-                <span class="candidate-value">2.3%</span>
-              </li>
-            </ul>
-            <div class="decision-verdict">
-              <span class="verdict-label">Billing team</span>
-              <span class="verdict-action">escalate</span>
-            </div>
-            <p class="decision-note">
-              The label matches, but the margin over engineering support is too narrow
-              to act on, so the policy hands it back.
-            </p>
+        <div class="hero-specimen" data-reveal style="--reveal-delay: 130ms">
+          <div class="specimen-tabs" role="tablist" aria-label="Preview a model family">
+            <button
+              class="specimen-tab is-active"
+              type="button"
+              role="tab"
+              id="specimen-tab-ant"
+              aria-controls="specimen-panel-ant"
+              aria-selected="true"
+              data-specimen="ant"
+            >
+              ANT-4B · Decision
+            </button>
+            <button
+              class="specimen-tab"
+              type="button"
+              role="tab"
+              id="specimen-tab-moth"
+              aria-controls="specimen-panel-moth"
+              aria-selected="false"
+              data-specimen="moth"
+            >
+              Moth · Speech-to-text
+            </button>
           </div>
-          <figcaption>
-            The Semantique Playground, serving ANT-4B.
-          </figcaption>
-        </figure>
+
+          <figure
+            class="shot-figure specimen-panel is-active"
+            role="tabpanel"
+            id="specimen-panel-ant"
+            aria-labelledby="specimen-tab-ant"
+            data-specimen-panel="ant"
+          >
+            <div class="decision" data-ui>
+              <div class="decision-head">
+                <span class="decision-model">ANT-4B</span>
+                <span class="decision-ready">ready</span>
+              </div>
+              <p class="decision-question">Which department should handle this case?</p>
+              <p class="decision-input">
+                Customer has been charged twice for the same invoice. Refund requested.
+              </p>
+              <ul class="decision-candidates">
+                <li>
+                  <span class="candidate-name">Billing team</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 43.9%"></span></span>
+                  <span class="candidate-value">43.9%</span>
+                </li>
+                <li>
+                  <span class="candidate-name">Engineering support</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 36%"></span></span>
+                  <span class="candidate-value">36.0%</span>
+                </li>
+                <li>
+                  <span class="candidate-name">CS team</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 8%"></span></span>
+                  <span class="candidate-value">8.0%</span>
+                </li>
+                <li>
+                  <span class="candidate-name">Sales team</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 6.4%"></span></span>
+                  <span class="candidate-value">6.4%</span>
+                </li>
+                <li>
+                  <span class="candidate-name">InfoSec</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 3.4%"></span></span>
+                  <span class="candidate-value">3.4%</span>
+                </li>
+                <li>
+                  <span class="candidate-name">Counsel</span>
+                  <span class="candidate-bar"><span class="candidate-fill" style="width: 2.3%"></span></span>
+                  <span class="candidate-value">2.3%</span>
+                </li>
+              </ul>
+              <div class="decision-verdict">
+                <span class="verdict-label">Billing team</span>
+                <span class="verdict-action">escalate</span>
+              </div>
+              <p class="decision-note">
+                The label matches, but the margin over engineering support is too narrow
+                to act on, so the policy hands it back.
+              </p>
+            </div>
+            <figcaption>
+              Illustrative calibrated output from ANT-4B on a billing ticket.
+            </figcaption>
+          </figure>
+
+          <figure
+            class="shot-figure specimen-panel"
+            role="tabpanel"
+            id="specimen-panel-moth"
+            aria-labelledby="specimen-tab-moth"
+            data-specimen-panel="moth"
+            hidden
+          >
+            <div class="transcript" data-ui>
+              <div class="transcript-head">
+                <span class="transcript-model">Moth family</span>
+                <span class="transcript-state">Italian + English CTC</span>
+              </div>
+              <img
+                class="wave"
+                src="/img/moth-wave.svg"
+                width="522"
+                height="84"
+                alt=""
+              />
+              <div class="transcript-meta">
+                <span>T-600</span>
+                <span>int8</span>
+                <span>beam 12</span>
+              </div>
+              <dl class="spec-list">
+                <div class="spec"><dt>Moth 0.8.1</dt><dd>19.7 MB · 24.08 WER</dd></div>
+                <div class="spec"><dt>MOTH-50</dt><dd>49.2 MB · 12.2993 WER</dd></div>
+              </dl>
+              <p class="transcript-note">
+                Runs locally via ONNX Runtime Web over WASM. Audio never leaves the browser tab.
+              </p>
+            </div>
+            <figcaption>
+              Published T-600 benchmark figures across both shipped Moth packages.
+            </figcaption>
+          </figure>
+        </div>
       </section>
 
-      <section class="directory page-shell" aria-labelledby="directory-heading">
-        <h2 id="directory-heading" class="directory-heading" data-reveal>Choose a family</h2>
+      <section class="directory page-shell" id="directory" aria-labelledby="directory-heading">
+        <div class="directory-top">
+          <div>
+            <p class="eyebrow"><span class="section-slash">//</span> Directory</p>
+            <h2 id="directory-heading" class="directory-heading" data-reveal>Choose a family</h2>
+          </div>
 
-        <div class="switcher" role="tablist" aria-label="Filter models by type" data-reveal>
-          <button
-            class="tab is-active"
-            type="button"
-            role="tab"
-            id="family-tab-decision"
-            aria-controls="family-list-decision"
-            aria-selected="true"
-            data-family="decision"
-          >
-            Decision models
-          </button>
-          <button
-            class="tab"
-            type="button"
-            role="tab"
-            id="family-tab-stt"
-            aria-controls="family-list-stt"
-            aria-selected="false"
-            data-family="stt"
-          >
-            Speech-to-text models
-          </button>
-        </div>
-
-        <div class="family-list is-active" id="family-list-decision" role="tabpanel" aria-labelledby="family-tab-decision" data-family-list="decision">
-          <div class="family-rows">
-{{cards}}
+          <div class="switcher" role="group" aria-label="Filter models by type" data-reveal>
+            <button
+              class="tab is-active"
+              type="button"
+              aria-pressed="true"
+              data-family-filter="all"
+            >
+              All families <span class="tab-count">{{count_all}}</span>
+            </button>
+            <button
+              class="tab"
+              type="button"
+              aria-pressed="false"
+              data-family-filter="decision"
+            >
+              Decision <span class="tab-count">{{count_decision}}</span>
+            </button>
+            <button
+              class="tab"
+              type="button"
+              aria-pressed="false"
+              data-family-filter="stt"
+            >
+              Speech-to-text <span class="tab-count">{{count_stt}}</span>
+            </button>
           </div>
         </div>
 
-        <div class="family-list" id="family-list-stt" role="tabpanel" aria-labelledby="family-tab-stt" data-family-list="stt">
-          <div class="family-rows">
-{{stt_cards}}
-          </div>
+        <div class="family-rows" data-family-grid>
+{{all_cards}}
         </div>
       </section>
 
       <section class="cta-section page-shell">
+        <p class="eyebrow"><span class="section-slash">//</span> Run locally</p>
         <p class="cta-sentence" data-reveal>
           Serve a model on your own machine, or run it in a browser tab.
         </p>
         <div class="cta-actions" data-reveal style="--reveal-delay: 90ms">
-          <a class="button" href="https://github.com/semantique-team/playground">
+          <a class="button" href="https://github.com/semantique-team/playground" target="_blank" rel="noreferrer" aria-label="Get the playground (opens in a new tab)">
             Get the playground
           </a>
-          <a class="text-link" href="https://semantique-team-moth-demo.static.hf.space">
+          <a class="text-link" href="https://semantique-team-moth-demo.static.hf.space" target="_blank" rel="noreferrer" aria-label="Try Moth 0.8.1 (opens in a new tab)">
             Try Moth 0.8.1
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg>
           </a>
-          <a class="text-link" href="https://semantique-team-moth-50-demo.static.hf.space">
+          <a class="text-link" href="https://semantique-team-moth-50-demo.static.hf.space" target="_blank" rel="noreferrer" aria-label="Try MOTH-50 (opens in a new tab)">
             Try MOTH-50
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M6 3.5h6.5V10M12.5 3.5 5 11" /></svg>
           </a>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer page-shell" data-reveal>
+    <footer class="site-footer page-shell">
       <a class="footer-brand" href="/">semantique.</a>
       <span>AI engineering lab</span>
-      <a href="#top" class="back-to-top">Back to top</a>
+      <a href="#top" class="back-to-top">Back to top <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M3.25 8h9.5M8.5 3.75 12.75 8 8.5 12.25" /></svg></a>
     </footer>
 
     <script src="/models/models.js"></script>
