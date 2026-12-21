@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/articles/article.css" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="/site-nav.js" defer></script>
+    <script src="/articles/article.js" defer></script>
     <title>What are System 1 models? — Semantique</title>
   </head>
   <body>
@@ -36,17 +37,16 @@
     </header>
 
     <main class="shell article" id="main">
-      <p class="page-back"><a href="/articles/">← All articles</a></p>
+      <p class="page-back"><a href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> All articles</a></p>
 
       <p class="eyebrow"><span class="slash">//</span> Notes from the lab</p>
 
       <h1>What are System 1 models?</h1>
+      
 
       <p class="article-meta">
         <span>Semantique</span>
-        <span class="dot">·</span>
         <span>16 Oct 2026</span>
-        <span class="dot">·</span>
         <span>8 min read</span>
       </p>
 
@@ -108,12 +108,28 @@
 </ul>
 </section>
       </div>
+
+      <nav class="article-nav" aria-label="More articles">
+        <span class="article-nav-spacer" aria-hidden="true"></span>
+        <a class="article-nav-link is-next" href="/articles/building-ant-4b-and-ant-08b.html">
+          <span class="article-nav-label">Next article</span>
+          <span class="article-nav-title">Building ANT‑4B and ANT‑08B</span>
+        </a>
+      </nav>
     </main>
 
-    <footer class="site-footer shell article-footer">
+    <dialog class="lightbox" id="figure-lightbox" aria-label="Enlarged figure">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button" aria-label="Close enlarged figure">Close</button>
+        <img class="lightbox-img" src="" alt="" />
+        <p class="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <footer class="site-footer page-shell article-footer">
       <a class="footer-brand" href="/">semantique.</a>
       <span>AI engineering lab</span>
-      <a class="footer-back" href="/articles/">← Back to all articles</a>
+      <a class="footer-back" href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> Back to all articles</a>
     </footer>
   </body>
 </html>
