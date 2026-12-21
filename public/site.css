@@ -672,8 +672,19 @@ button:focus-visible {
   transition: opacity 140ms ease, transform 160ms ease;
 }
 
-.site-rail-mode {
+.site-rail-readout-idx {
   color: var(--signal-ink);
+}
+
+.site-rail-readout-label {
+  max-width: 26ch;
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.site-rail-pct {
+  color: var(--on-ink-muted);
 }
 
 .site-rail.is-scrolling .site-rail-readout {
@@ -768,17 +779,18 @@ button:focus-visible {
   color: var(--signal-ink);
 }
 
-.site-rail-state {
+.site-rail-text {
   color: var(--on-ink-muted);
-  font-size: 9px;
+  transition: color 140ms ease;
 }
 
 .site-rail-node.is-active .site-rail-label {
   border-color: var(--signal);
 }
 
-.site-rail-node.is-active .site-rail-state {
-  color: var(--signal-ink);
+.site-rail-node.is-active .site-rail-text,
+.site-rail-label:hover .site-rail-text {
+  color: var(--ink);
 }
 
 .site-rail.is-hover .site-rail-label,
@@ -792,26 +804,6 @@ button:focus-visible {
 
 .site-rail-label:hover {
   border-color: var(--ink);
-}
-
-.site-rail-meta {
-  position: absolute;
-  right: 0;
-  bottom: 12px;
-  left: 0;
-  color: var(--quiet);
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.site-rail-meta span {
-  color: var(--signal-ink);
 }
 
 @media (max-width: 1023px), (hover: none), (pointer: coarse) {

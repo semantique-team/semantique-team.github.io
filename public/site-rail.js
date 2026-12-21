@@ -17,7 +17,7 @@
   'use strict'
 
   var PAD_TOP = 34
-  var PAD_BOT = 38
+  var PAD_BOT = 28
   var LANES = [-1, -0.5, 0, 0.5, 1]
   var MIN_SCROLLABLE_PX = 80
   var LABEL_MIN_GAP_PX = 28
@@ -30,8 +30,8 @@
   var nodesEl = null
   var headEl = null
   var pctEl = null
-  var modeEl = null
-  var metaTagEl = null
+  var readoutIdxEl = null
+  var readoutLabelEl = null
   var gateBars = []
   var targets = []
   var nodeRefs = []
@@ -213,7 +213,8 @@
       '<div class="site-rail-nodes"></div>' +
       '<div class="site-rail-head" aria-hidden="true">' +
         '<div class="site-rail-readout">' +
-          '<span class="site-rail-mode"></span>' +
+          '<span class="site-rail-readout-idx"></span>' +
+          '<span class="site-rail-readout-label"></span>' +
           '<span class="site-rail-pct">000%</span>' +
         '</div>' +
         '<div class="site-rail-gate">' +
@@ -223,8 +224,7 @@
           '<span class="site-rail-bar is-hot"></span>' +
           '<span class="site-rail-bar"></span>' +
         '</div>' +
-      '</div>' +
-      '<div class="site-rail-meta" aria-hidden="true"><span></span></div>'
+      '</div>'
 
     document.body.appendChild(rail)
 
@@ -232,8 +232,8 @@
     nodesEl = rail.querySelector('.site-rail-nodes')
     headEl = rail.querySelector('.site-rail-head')
     pctEl = rail.querySelector('.site-rail-pct')
-    modeEl = rail.querySelector('.site-rail-mode')
-    metaTagEl = rail.querySelector('.site-rail-meta span')
+    readoutIdxEl = rail.querySelector('.site-rail-readout-idx')
+    readoutLabelEl = rail.querySelector('.site-rail-readout-label')
     gateBars = Array.prototype.slice.call(rail.querySelectorAll('.site-rail-bar'))
 
     rail.addEventListener('pointerenter', onPointerEnter)
@@ -266,8 +266,7 @@
       label.className = 'site-rail-label'
       label.innerHTML =
         '<span class="site-rail-idx">' + escapeHtml(t.idx) + '</span>' +
-        '<span class="site-rail-text">' + escapeHtml(t.label) + '</span>' +
-        '<span class="site-rail-state"></span>'
+        '<span class="site-rail-text">' + escapeHtml(t.label) + '</span>'
 
       function jump(event) {
         event.preventDefault()
@@ -284,9 +283,10 @@
 
       return {
         el: t.el,
+        idx: t.idx,
+        label: t.label,
         wrap: wrap,
         labelEl: label,
-        stateEl: label.querySelector('.site-rail-state'),
         pct: 0,
         displayY: 0,
       }
@@ -505,8 +505,6 @@
     rail.setAttribute('aria-valuenow', String(pctNum))
 
     var mode = detectMode()
-    modeEl.textContent = mode === 'beam' ? 'BEAM' : 'ROUTE'
-    metaTagEl.textContent = mode === 'beam' ? 'BEAM' : 'FORG'
 
     // Gate bars pulse strictly proportional to scroll velocity
     gateBars.forEach(function (bar, i) {
@@ -527,16 +525,22 @@
       if (i === 0 || triggerY >= top) activeIdx = i
     })
 
+    var activeNode = nodeRefs[activeIdx]
+    if (activeNode) {
+      readoutIdxEl.textContent = activeNode.idx
+      readoutLabelEl.textContent = activeNode.label
+      readoutIdxEl.hidden = false
+      readoutLabelEl.hidden = false
+    } else {
+      readoutIdxEl.textContent = ''
+      readoutLabelEl.textContent = ''
+      readoutIdxEl.hidden = true
+      readoutLabelEl.hidden = true
+    }
+
     nodeRefs.forEach(function (n, i) {
       n.wrap.classList.toggle('is-active', i === activeIdx)
       n.wrap.classList.toggle('is-visited', i < activeIdx)
-      var dist = Math.abs(n.pct - pct)
-      n.stateEl.textContent =
-        i < activeIdx
-          ? 'DONE'
-          : i === activeIdx
-            ? 'LOCK'
-            : String(Math.max(1, Math.round((1 - dist) * 100))) + '%'
     })
 
     renderSvg(headY, mode, absV, w, h, scrollY)
