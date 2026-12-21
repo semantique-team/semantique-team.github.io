@@ -17,6 +17,15 @@ export type Article = {
 /** Published articles, newest first. Consumed by the landing page. */
 export const articles: Article[] = [
   {
+    slug: "building-moth-and-moth-50",
+    title: "Building Moth and MOTH-50",
+    summary: "The development log of Moth 0.8.1 (19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.",
+    date: "2026-12-21",
+    displayDate: "21 Dec 2026",
+    readingMinutes: 14,
+    href: "/articles/building-moth-and-moth-50.html",
+  },
+  {
     slug: "building-ant-4b-and-ant-08b",
     title: "Building ANT-4B and ANT-08B",
     summary: "The development log of two open-source System 1 decision models: what the numbers look like, what broke on the way to a laptop, and what is still open.",

@@ -1,0 +1,565 @@
+<!doctype html>
+<!-- GENERATED FILE — do not edit. Source of truth: content/articles/*.md -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c0d0b" />
+    <meta name="description" content="The development log of Moth 0.8.1 (19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Building Moth and MOTH-50" />
+    <meta property="og:description" content="The development log of Moth 0.8.1 (19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
+    <meta property="og:site_name" content="Semantique" />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/articles/article.css" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="/site-nav.js" defer></script>
+    <script src="/site-rail.js" defer></script>
+    <script src="/articles/article.js" defer></script>
+    <title>Building Moth and MOTH-50 — Semantique</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Semantique home">
+        <img src="/logo.svg" alt="Semantique" />
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-open">Menu</span>
+        <span class="nav-toggle-close">Close</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/">Lab</a>
+        <a href="/models/">Models</a>
+        <a href="/articles/" aria-current="page">Articles</a>
+      </nav>
+    </header>
+
+    <main class="shell article" id="main">
+      <p class="page-back"><a href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> All articles</a></p>
+
+      <p class="eyebrow"><span class="slash">//</span> Notes from the lab</p>
+
+      <h1>Building Moth and MOTH‑50</h1>
+      <p class="article-subtitle">Two sub-50 MB code-switching speech models, and what actually moved the numbers.</p>
+
+      <p class="article-meta">
+        <span>Semantique</span>
+        <span>21 Dec 2026</span>
+        <span>14 min read</span>
+      </p>
+
+      <div class="article-body">
+<p>Italian technical speech is rarely monolingual. People say <em>&quot;ho spostato il meeting a domani&quot;</em>,
+<em>&quot;mandami il feedback sul deploy&quot;</em>, <em>&quot;facciamo un quick sync dopo la call&quot;</em>. General-purpose
+recognizers handle that well when they are allowed to be hundreds of megabytes or gigabytes
+large, but compact multilingual models often pick one language for the whole 30-second window —
+the exact granularity at which the switch happens.</p>
+<p>We built two open-source, encoder-only CTC models for that setting and kept every required
+runtime asset strictly local, running on CPU and inside a browser tab through ONNX Runtime Web:</p>
+<ul>
+<li><strong>Moth 0.8.1</strong> (<code>moth-stt</code>, under 25 MB, shipped inside a 20 MB ceiling at <strong>19.7 MB</strong>) —
+<a href="https://github.com/semantique-team/moth-stt">github.com/semantique-team/moth-stt</a> ·
+<a href="https://huggingface.co/semantique-team/moth-stt">weights</a> ·
+<a href="https://semantique-team-moth-demo.static.hf.space">live demo</a></li>
+<li><strong>MOTH-50</strong> (<code>0.9.8-e023-r1</code>, under 50 MB at <strong>49.2 MB</strong>) —
+<a href="https://github.com/semantique-team/moth-50">github.com/semantique-team/moth-50</a> ·
+<a href="https://huggingface.co/semantique-team/moth-50">weights</a> ·
+<a href="https://semantique-team-moth-50-demo.static.hf.space">live demo</a></li>
+<li>the recorded Italian–English dataset behind both —
+<a href="https://huggingface.co/datasets/semantique-team/moth-cs">semantique-team/moth-cs</a></li>
+</ul>
+<p>This post is the development log across both models: the shared architecture and seven-file
+package contract, what the extra 30 MB buys, how a 900/960-sentence leakage audit changed the
+language model, and the negative results that closed both lines.</p>
+<h2>One architecture, two byte budgets</h2>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/moth-architecture.svg" data-zoom-alt="Moth architecture: 16 kHz audio converted to 80-bin log-mel features, passed through pretrained Whisper encoder blocks plus extra transformer blocks and a linear CTC head over 1,025 tokens, decoded with prefix beam search and a trigram language model, guarded by Silero VAD" aria-label="Enlarge image: Moth architecture: 16 kHz audio converted to 80-bin log-mel features, passed through pretrained Whisper encoder blocks plus extra transformer blocks and a linear CTC head over 1,025 tokens, decoded with prefix beam search and a trigram language model, guarded by Silero VAD">
+    <img src="/img/moth-architecture.svg" alt="Moth architecture: 16 kHz audio converted to 80-bin log-mel features, passed through pretrained Whisper encoder blocks plus extra transformer blocks and a linear CTC head over 1,025 tokens, decoded with prefix beam search and a trigram language model, guarded by Silero VAD" width="1000" height="680" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Moth architecture: 16 kHz audio converted to 80-bin log-mel features, passed through pretrained Whisper encoder blocks plus extra transformer blocks and a linear CTC head over 1,025 tokens, decoded with prefix beam search and a trigram language model, guarded by Silero VAD</figcaption>
+</figure>
+<p>Both models keep the acoustic half of Whisper, drop the autoregressive decoder and the language
+token, add pre-layer-norm transformer blocks, and project each 50 Hz frame through a linear CTC
+head onto one shared vocabulary: <strong>blank plus a 1,024-piece Italian and English SentencePiece
+BPE</strong> (1,025 tokens total). Because there is no language token to commit to at the start of a
+clip, every frame can emit Italian or English subwords freely.</p>
+<p>Both ship with the same <strong>seven-file package contract</strong> and the same frozen prefix-beam decoder
+(<code>beam 12</code>, <code>top_k 10</code>, <code>lm_weight 0.55</code>, <code>token_bonus 2.7</code>). Setting <code>lm_weight</code> and
+<code>token_bonus</code> properly is not optional: Moth&#39;s decode recalibration (<code>E-022</code>, weights unchanged)
+recovered <strong>6.85 WER points on T-600</strong> (<code>32.77% → 25.92%</code>, CI <code>[−7.94, −5.72]</code>) and
+<strong>8.77 points on T-S3</strong> (<code>35.43% → 26.66%</code>, CI <code>[−11.13, −6.50]</code>) by stopping the beam from
+under-emitting.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Moth 0.8.1 (<code>moth-stt</code>)</th>
+<th>MOTH-50 (<code>0.9.8-e023-r1</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backbone + extra blocks</td>
+<td>Whisper-tiny (4 blocks, width 384) + 2 blocks</td>
+<td>Whisper-base (6 blocks, width 512) + 6 blocks</td>
+</tr>
+<tr>
+<td>Acoustic parameters</td>
+<td>11,575,169 (11.6 M)</td>
+<td>39,259,649 (39.3 M)</td>
+</tr>
+<tr>
+<td><code>model.int8.onnx</code></td>
+<td>11,910,677 B (11.9 MB)</td>
+<td>40,039,997 B (40.0 MB)</td>
+</tr>
+<tr>
+<td><code>lm_bpe3.bin</code> (trigram LM)</td>
+<td>5,381,992 B (5.4 MB)</td>
+<td>7,787,184 B (7.8 MB)</td>
+</tr>
+<tr>
+<td><code>silero_vad.onnx</code></td>
+<td>2,327,524 B (2.3 MB)</td>
+<td>1,289,603 B (1.3 MB)</td>
+</tr>
+<tr>
+<td><code>mel_filters.bin</code> + <code>vocab.json</code></td>
+<td>64,320 B + 17,193 B</td>
+<td>64,320 B + 17,193 B</td>
+</tr>
+<tr>
+<td><code>config.json</code> + <code>NOTICE</code></td>
+<td>1,323 B + 3,260 B</td>
+<td>1,359 B + 4,441 B</td>
+</tr>
+<tr>
+<td><strong>Total required assets</strong></td>
+<td><strong>19,706,289 B (19.7 MB)</strong></td>
+<td><strong>49,204,097 B (49.2 MB)</strong></td>
+</tr>
+<tr>
+<td>Remaining budget</td>
+<td>293,711 B (20 MB ceiling)</td>
+<td>795,903 B (50 MB ceiling)</td>
+</tr>
+</tbody></table>
+<p>Those byte totals count every required model asset, config and attribution notice. They exclude
+ONNX Runtime Web/WASM, web page assets and Python dependencies. Both output lowercase text
+without punctuation and spell numbers out in Italian; neither is a streaming model.</p>
+<h2>Data, splicing and one laptop</h2>
+<p>Both models rely on open, permissively licensed human-transcribed speech plus a small
+code-switching corpus recorded specifically for the project (<code>semantique-team/moth-cs</code>,
+CC-BY-4.0). No commercial-API output and no voice cloning were used for labels, transcripts or
+language-model text.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Clips</th>
+<th>Hours</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Common Voice IT 27 (clean + noisy halves)</td>
+<td>113,118</td>
+<td>167.79</td>
+<td>CC0 (+ MUSAN CC-BY-4.0)</td>
+</tr>
+<tr>
+<td>MLS Italian train</td>
+<td>40,953</td>
+<td>169.89</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>LibriSpeech train-clean-100</td>
+<td>28,370</td>
+<td>100.00</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>Spliced IT+EN utterances</td>
+<td>— (0.8.1) / 20,623 (MOTH-50)</td>
+<td>110.00</td>
+<td>Derived from the above</td>
+</tr>
+<tr>
+<td>Recorded gold (<code>moth-cs</code>, ×50 repeat)</td>
+<td>1,263 (0.8.1) / 1,413 (MOTH-50)</td>
+<td>50.2 min / 0.96 h</td>
+<td>CC-BY-4.0</td>
+</tr>
+</tbody></table>
+<p>Two choices do most of the work in the mixture. First, <strong>utterance-level splicing</strong> concatenates
+an Italian clip and an English clip into one sequence (110 hours of switch exposure) without
+inventing synthetic audio. Second, half of Common Voice Italian is mixed once with MUSAN noise
+and room tone at fixed SNRs so the noisy exposure stays deterministic across epochs. The small
+recorded gold set (from speakers S1 and S2) is oversampled <strong>×50</strong> inside each epoch, bringing
+total exposure to 589.55 h for Moth 0.8.1 and 595.7 h for MOTH-50.</p>
+<p>MOTH-50&#39;s winning run (<code>E-023 R1 seed 0</code>: 40,000 optimizer steps, ≈2.97 epochs, encoder LR
+<code>3e-5</code>, head LR <code>3e-4</code>, EMA <code>0.9998</code>, bf16) trained entirely on <strong>one Apple M5 Pro laptop with
+16 GB of unified memory</strong> — <strong>15.78 hours</strong> for seed 0 (15.80 h for seed 1), peak memory
+9.82 GB, zero non-finite steps. Per-block activation checkpointing made that fit on the laptop
+(in the 200-step <code>E-002</code> memory probe it cut peak memory from 13.368 GB to 3.680 GB). Random
+initialization is not viable at this budget: an early scratch probe still sat at 99% dev WER
+after 4,000 steps.</p>
+<h2>Held-out results: what the extra 30 MB buys</h2>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/07-moth-wer.png" data-zoom-alt="Moth 0.8.1 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks" aria-label="Enlarge image: Moth 0.8.1 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks">
+    <img src="/img/charts/07-moth-wer.png" alt="Moth 0.8.1 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks" width="1910" height="758" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Moth 0.8.1 word error rate across the mixed T-600 read (all speakers and S1, S2, S3 splits) and monolingual FLEURS-IT and FLEURS-EN benchmarks</figcaption>
+</figure>
+<p>All product numbers below use the published INT8 ONNX packages and the frozen decoder (<code>beam 12</code>,
+<code>top_k 10</code>, <code>lm_weight 0.55</code>, <code>token_bonus 2.7</code>). <strong>WER</strong> is normalized word error rate (lower is
+better); <strong>ETA</strong> is English-term accuracy — the share of annotated English-origin words
+reproduced exactly (higher is better).</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation set</th>
+<th>n</th>
+<th>Moth 0.8.1 (WER / ETA)</th>
+<th>MOTH-50 (WER / ETA)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>dev-macro (MLS-IT + LS-EN dev)</td>
+<td>3,939</td>
+<td>—</td>
+<td>14.33% / —</td>
+<td>IT 19.50% / EN 9.15%</td>
+</tr>
+<tr>
+<td>S1-dev (held-out S1 takes)</td>
+<td>960</td>
+<td>—</td>
+<td>13.38% / 75.15%</td>
+<td>S1 voice, never trained on</td>
+</tr>
+<tr>
+<td>R-S1-cal (calibration cues)</td>
+<td>400</td>
+<td>—</td>
+<td>12.85% / 75.50%</td>
+<td>S1 voice, ranking set</td>
+</tr>
+<tr>
+<td><strong>T-600 (S1+S2+S3, read)</strong></td>
+<td><strong>600</strong></td>
+<td><strong>24.08% / 55.23%</strong></td>
+<td><strong>12.30% / 78.14%</strong></td>
+<td>Declared repeated read</td>
+</tr>
+<tr>
+<td>T-600, S1 (training speaker)</td>
+<td>200</td>
+<td>20.98% / 63.28%</td>
+<td>10.06% / 81.19%</td>
+<td></td>
+</tr>
+<tr>
+<td>T-600, S2 (training speaker)</td>
+<td>200</td>
+<td>26.32% / 51.56%</td>
+<td>13.47% / 77.62%</td>
+<td></td>
+</tr>
+<tr>
+<td>T-600, S3 (never trained)</td>
+<td>200</td>
+<td>24.96% / 51.27%</td>
+<td>13.37% / 75.77%</td>
+<td>Repeatedly evaluated</td>
+</tr>
+<tr>
+<td>FLEURS-IT test (filtered)</td>
+<td>697</td>
+<td>20.16% / —</td>
+<td>11.83% / —</td>
+<td>Report-only, read once</td>
+</tr>
+<tr>
+<td>FLEURS-EN test (filtered)</td>
+<td>525</td>
+<td>49.81% / —</td>
+<td>28.20% / —</td>
+<td>Report-only, read once</td>
+</tr>
+<tr>
+<td>CS-FLEURS-READ IT–EN</td>
+<td>176</td>
+<td>—</td>
+<td>34.81% / —</td>
+<td>95% CI 32.89–36.81, 1 speaker, CC-BY-NC</td>
+</tr>
+</tbody></table>
+<p>On the repeated T-600 read, moving from Moth 0.8.1 (19.7 MB) to MOTH-50 (49.2 MB) cuts WER
+nearly in half (<strong>24.08% → 12.30%</strong>) and lifts ETA by almost 23 points (<strong>55.23% → 78.14%</strong>).
+Within the MOTH-50 line itself, the final <code>E-023 R1</code> checkpoint with the clean <code>E-034c</code> LM also
+cleared the pre-declared T-600 guard over the earlier <code>E-005 + E-034c</code> release (<code>0.9.6-e034c</code>:
+13.7041% / 76.1266%), a <strong>−1.4048 pp WER</strong> gain [−2.3455, −0.4276] and a <strong>+2.0134 pp ETA</strong> tie
+[−0.1921, +4.1837]. (Adoption also required a documented post-hoc amendment to protocol clause
+2b, <code>D26</code>, because <code>switch</code> and <code>control_en</code> on <code>R-S1-cal</code> dipped −2.43 and −1.83 pp against
+<code>E-005</code>.)</p>
+<p>The speaker and category breakdowns show where the remaining risk lives. On MOTH-50&#39;s T-600
+read, S3 (no training audio) scores <strong>13.37% / 75.77%</strong>, within 0.1 pp WER of S2 and 3.3 pp
+behind S1 — evidence that the extra blocks did not simply memorize the two training voices. By
+category, however, accuracy drops sharply as English spans get longer:</p>
+<ul>
+<li><code>italianized</code> verbs (<em>deployato</em>, <em>loggare</em>): <strong>3.75% WER / 96.25% ETA</strong></li>
+<li><code>brand</code> names: <strong>7.36% WER / 87.25% ETA</strong></li>
+<li><code>acronym</code>: <strong>10.98% WER / 85.00% ETA</strong></li>
+<li><code>switch</code> (mid-sentence code-switches): <strong>16.01% WER / 79.27% ETA</strong></li>
+<li><code>phrase</code> (multi-word English phrases): <strong>18.86% WER / 60.28% ETA</strong></li>
+</ul>
+<h2>Next to models 14 to 80 times larger</h2>
+<p>To put the numbers in context rather than a leaderboard, we scored three general-purpose models
+on the exact same manifests, normalizer and ETA definition. The comparison is deliberately
+unmatched in pretraining data, parameters and compute:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Artifact size</th>
+<th>T-600 WER</th>
+<th>T-600 ETA</th>
+<th>FLEURS-IT</th>
+<th>FLEURS-EN</th>
+<th>CS-FLEURS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Moth 0.8.1</td>
+<td>19.7 MB</td>
+<td>24.08%</td>
+<td>55.23%</td>
+<td>20.16%</td>
+<td>49.81%</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>MOTH-50</strong></td>
+<td><strong>49.2 MB</strong></td>
+<td><strong>12.30%</strong></td>
+<td><strong>78.14%</strong></td>
+<td><strong>11.83%</strong></td>
+<td><strong>28.20%</strong></td>
+<td><strong>34.81%</strong></td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo (forced <code>it</code>)</td>
+<td>1.62 GB</td>
+<td>10.15%</td>
+<td>80.54%</td>
+<td>—</td>
+<td>—</td>
+<td>9.99%</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo (auto)</td>
+<td>1.62 GB</td>
+<td>11.96%</td>
+<td>84.76%</td>
+<td>2.30%</td>
+<td>4.35%</td>
+<td>10.06%</td>
+</tr>
+<tr>
+<td>Parakeet-TDT-0.6B-v3</td>
+<td>0.67 GB</td>
+<td>12.24%</td>
+<td>81.88%</td>
+<td>3.70%</td>
+<td>5.85%</td>
+<td>12.73%</td>
+</tr>
+<tr>
+<td>Canary-1B-v2 (forced <code>it</code>)</td>
+<td>3.92 GB</td>
+<td>17.95%</td>
+<td>56.47%</td>
+<td>2.23%</td>
+<td>—</td>
+<td>14.56%</td>
+</tr>
+</tbody></table>
+<p>Two patterns stand out. On scripted mixed T-600, MOTH-50 ties both Parakeet (−0.06 pp WER
+[−1.88, +1.89]) and Whisper large-v3-turbo auto (−0.34 pp [−2.46, +1.78]) on WER, though Whisper
+auto leads on ETA (+6.62 pp [+2.91, +10.13]). Meanwhile forced-Italian Canary-1B-v2 performs
+worse than MOTH-50 on both metrics (+5.65 pp WER, −21.67 pp ETA) because it translates
+English-only clips into Italian (100.69% WER on <code>control_en</code>).</p>
+<p>On every <strong>external</strong> set, however, the gap is wide and unambiguous: Whisper auto reaches 2.30%
+/ 4.35% / 10.06% on FLEURS-IT, FLEURS-EN and CS-FLEURS — 20 to 25 pp ahead on mixed external
+speech. T-600 comes from the same recording programme as the gold training data, so the T-600
+tie measures in-domain fit as much as general competence. If you need general multilingual
+accuracy and have a gigabyte to spare, use a larger model.</p>
+<h2>Rare terms, noise and the 0.8.1 decode-only fix</h2>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/08-moth-rare-terms.png" data-zoom-alt="Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47" aria-label="Enlarge image: Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47">
+    <img src="/img/charts/08-moth-rare-terms.png" alt="Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47" width="1591" height="662" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47</figcaption>
+</figure>
+<p>In the <code>moth-stt</code> line, the last release (<strong>0.8.1</strong>, published 2026-11-12 and frozen on
+2026-11-16) shipped <strong>without changing a single acoustic weight</strong>. Its <code>model.int8.onnx</code> is
+byte-identical to 0.8.0. Instead, experiment <code>E-031</code> rebuilt the 5.4 MB trigram LM from a frozen
+training-side corpus keeping all bigrams (trigrams still count ≥2) and repeating the 143
+term-containing sentences ×3.</p>
+<p>On the 47 rare-bearing utterances (81 aligned span tokens: 47 targets plus 34 co-occurring
+terms), aligned ETA jumped from <strong>28.4% → 46.9%</strong> (23/81 → 38/81, +18.5 pp [+9.6, +31.0]), rare
+presence rose from <strong>11/47 → 24/47</strong>, and rare-subset WER fell from <strong>35.9% → 28.2%</strong>. T-600
+improved from 24.71% / 54.17% to <strong>24.08% / 55.23%</strong> with both confidence intervals excluding
+zero, while T-S3 and FLEURS stayed statistical ties. That gain had a trade-off: natural-term
+presence landed at <strong>432/817</strong> against a gate of ≥431, confirming that rare-term recall was
+bought partly from common-term margin.</p>
+<figure class="article-figure article-figure--wide">
+  <button class="article-figure-btn" type="button" data-zoom-src="/img/charts/09-moth-noise.png" data-zoom-alt="Moth 0.8.1 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB" aria-label="Enlarge image: Moth 0.8.1 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB">
+    <img src="/img/charts/09-moth-noise.png" alt="Moth 0.8.1 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB" width="1398" height="662" loading="lazy" />
+    <span class="article-figure-zoom" aria-hidden="true">Zoom</span>
+  </button>
+  <figcaption>Moth 0.8.1 WER across a controlled signal-to-noise curve on 100 S3 clips: 20.0% clean, 21.2% at 30 dB, 24.3% at 20 dB, 27.7% at 15 dB, 33.8% at 10 dB and 40.4% at 5 dB</figcaption>
+</figure>
+<p>Noise robustness was re-checked with the exact same <code>fp32</code> <code>E-028</code> checkpoint, 100 S3 clips,
+pool and seed, changing only the LM. Every condition from clean (20.03%) down to 5 dB SNR
+(40.41%) tied the 0.8.0 LM; the descriptive mean across 5–30 dB moved from 30.05% to 29.47%.
+Absolute WER still climbs fast below 15 dB — silence and steady noise are handled by Silero
+VAD, not by the acoustic model becoming noise-immune.</p>
+<h2>The 900/960 leak and what broke along the way</h2>
+<p>The single most important methodological catch across both repositories happened during
+MOTH-50&#39;s language-model audit. Early in the project, the frozen <code>E-031</code> LM corpus included
+<code>text/pool.jsonl</code> — the sentence pool from which <code>S1-dev</code> had been drawn. A four-gram overlap
+check found <strong>900 of 960 <code>S1-dev</code> cues as exact sentences inside the LM corpus</strong> (a 61.16%
+four-gram overlap, versus 9.75% on T-600). Every pre-<code>E-034c</code> <code>S1-dev</code> figure was therefore
+optimistic by roughly 2 pp. We rebuilt the LM cleanly (<code>E-034c</code>), withdrew the earlier <code>E-034 B</code>
+and <code>E-011</code> <code>S1-dev</code> figures as product evidence, and added <code>R-S1-cal</code> as a frozen ranking set.
+A second, smaller erratum followed in packaging: <code>0.9.7-e023-r1</code>&#39;s <code>NOTICE</code> mistakenly credited
+Moth 0.8.1&#39;s LM; <code>0.9.8-e023-r1</code> fixed the notice with byte-identical runtime assets (<code>D37</code>).</p>
+<p>Both model lines ended not because we ran out of ideas, but because pre-registered gates
+rejected the remaining ones:</p>
+<ul>
+<li><strong>More data and bigger vocabularies (<code>moth-stt</code>)</strong>: adding 200 h of English (<code>E-012</code>) improved
+FLEURS-EN by 5.4 points but made T-600 <strong>5.16 points worse</strong>; expanding BPE to 4,096 (<code>E-013</code>)
+hurt Italian (+1.9 WER) without lifting ETA; unpruned/larger LMs (<code>E-023</code>, <code>E-034</code>) saved
+~0.6–0.65 pp on dev but blew past the 20 MB ceiling at <strong>26.63 MB</strong> and <strong>26.4 MB</strong>.</li>
+<li><strong>Regularization, QAT and single-seed traps (<code>moth-stt</code>)</strong>: intermediate CTC (<code>E-033</code>) gave
++0.0249 pp (noise), quantization-aware training (<code>E-029</code>) failed product gates, and a
+conservative distillation fine-tune (<code>E-036</code>) emitted the single token <code>&quot;x&quot;</code> on all 120 silence
+clips at seed 0. A four-seed follow-up (<code>E-040</code>) showed that the silence collapse was a seed
+draw (four of eight replicates were clean), while the rare-term shortfall was real.</li>
+<li><strong>Decoder tuning and longer schedules (<code>moth-50</code>)</strong>: a 20-point dev-macro grid (<code>E-009</code>)
+preferred LM 0.45 / bonus 2.0 by 0.06 pp but regressed <code>S1-dev</code> (+0.58 pp WER, −1.12 pp ETA);
+<code>E-011</code> won dev-macro outright but lost <code>S1-dev</code> ETA by −2.20 pp and was dropped.</li>
+<li><strong>Four final negative or tied arms (<code>moth-50</code>)</strong>: ×3 term weighting in the LM (<code>E-024</code>) gave
+byte-identical hypotheses on <code>R-S1-cal</code>; 3,521 leak-clean LLM-written LM sentences (<code>E-025</code>)
+tied <code>R-S1-cal</code>; a realistic ~500-term glossary (<code>E-026</code>) raised <code>R-S1-cal</code> ETA by +5.30 pp
+but failed the single <code>S1-dev</code> veto (+0.1315 pp WER [+0.0283, +0.2597]); and a TTS fine-tune
+with 19,276 clips / 20.8 h across four permissive voices (<code>E-027</code>) tied the control on
+<code>R-S1-cal</code> and lost dev-macro (+0.150 pp), triggering the stop rule that closed the line
+(<code>D36</code>).</li>
+</ul>
+<p>We also evaluated Whisper large-v3-turbo, Parakeet-TDT-0.6B-v3 and Canary-1B-v2 as
+pseudo-label teachers (<code>E-018</code>). None met the bar of WER ≤7%, ETA ≥85% and Italianized ETA
+≥72.3% on the gold set, so no mixed audio was pseudo-labelled.</p>
+<h2>Running in a browser tab</h2>
+<p>Both packages run entirely client-side through ONNX Runtime Web (WASM). On load, the page
+verifies every file&#39;s SHA-256 hash against <code>config.json</code>, runs a 16 kHz Silero VAD once per
+recording (up to 30 seconds per pass), computes Whisper&#39;s 80-bin log-mel features in JavaScript,
+and executes the same prefix-beam + trigram-LM decoder.</p>
+<p>Measured costs on Apple Silicon (Chrome/WASM):</p>
+<ul>
+<li><strong>Moth 0.8.1</strong>: passes 4/4 Chromium acceptance configurations. Median throughput on the
+0.8.1 acceptance fixture is <strong>46.69×</strong> (isolated, auto), <strong>46.23×</strong> (4 threads, isolated),
+<strong>25.10×</strong> (1 thread, isolated) and <strong>24.83×</strong> (non-isolated auto). On the 3,939-clip dev set
+with the same <code>E-028</code> checkpoint and <code>0.8.1</code> LM (<code>E-037</code>), INT8 quantization costs
+<strong>+0.1574 pp WER</strong> (<code>22.8596% → 23.0170%</code>, CI <code>[+0.0539, +0.2664]</code>; an fp32 package would be
+54.16 MB). JS and Python decoders match exactly on identical logits, while the full Chromium
+path on T-600 (<code>E-041</code>) scores <strong>24.7993% / 54.3624%</strong> vs <strong>24.0826% / 55.2253%</strong> in Python
+(<strong>+0.7167 pp WER</strong>, CI <code>[0.0000, +1.4723]</code>; 151/600 hypotheses differ, and held-out voice S3
+pays +1.53 pp WER and −2.82 pp ETA).</li>
+<li><strong>MOTH-50</strong>: exact transcript on the smoke clip at <strong>28.48× real time</strong> (4 threads, isolated,
+SIMD, 79.7 ms load). Without cross-origin isolation (the public static Space condition),
+1-thread throughput is <strong>10.93× / 19.74× / 21.17×</strong> at 5 / 10 / 20 s. On <code>S1-dev</code>, browser WER
+is <strong>13.7180%</strong> against 13.3820% in Python (<strong>+0.34 pp [−0.13, +0.79]</strong>, a tie), with residual
+differences coming from VAD segmentation rather than resampling. INT8 costs <strong>+0.0641 pp</strong> on
+dev-macro (<code>14.3274%</code> vs <code>14.2633%</code>, CI includes zero; <code>+0.2910 pp</code> WER / <code>0.0</code> ETA on
+<code>R-S1-cal</code>). One practical gotcha: macOS App Nap throttles a background tab down to
+<strong>~4.0× real time</strong> (<code>browser-run-0.9.8.json</code>; reported as ~4.8× in the preprint).</li>
+</ul>
+<h2>Where both models still fail</h2>
+<p>Every claim in both repositories stops at the same evidence boundary:</p>
+<ol>
+<li><strong>Scripted, read speech from known voices.</strong> Training and the S1/S2/S3 evaluation sets are
+read cues, not spontaneous conversation. S3 was never trained on, but it shares S1&#39;s
+recording setup and has been evaluated repeatedly.</li>
+<li><strong>One external mixed speaker.</strong> <code>CS-FLEURS-READ</code> (176 utterances, CC-BY-NC-4.0, test-only,
+transcripts not redistributed) comes from a single speaker. It is a sanity check, not a
+speaker range.</li>
+<li><strong>Pure English is weak.</strong> 49.81% WER on FLEURS-EN for Moth 0.8.1 and 28.20% for MOTH-50.
+These are Italian–English code-switching models, not bilingual recognizers.</li>
+<li><strong>Formatting and noise limits.</strong> Output is always lowercase and unpunctuated, numbers are
+spelled out in Italian, recordings are capped at 30 seconds, there is no user glossary or
+keyterm injection, and Silero VAD stops silence and steady noise — not music, which can
+still hallucinate words.</li>
+<li><strong>Small seed coverage.</strong> Moth 0.8.1 ships a single seed per configuration; MOTH-50 ran two
+seeds for <code>E-023 R1</code> (differing by 0.06 pp dev-macro and 0.82 pp <code>S1-dev</code>), selecting seed 0
+on <code>R-S1-cal</code> pooled ETA before the T-600 guard.</li>
+</ol>
+<p>Both repositories are frozen archives of what we could build and verify under strict byte
+budgets on one laptop. If you want to try them locally — with no audio leaving your browser —
+both static demos and full model cards are live below.</p>
+<section class="sources"><h2>Sources</h2>
+<ul>
+<li><a href="https://github.com/semantique-team/moth-stt">github.com/semantique-team/moth-stt</a> — Moth
+0.8.1 source, experiment log and <a href="https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf">preprint PDF</a></li>
+<li><a href="https://github.com/semantique-team/moth-50">github.com/semantique-team/moth-50</a> — MOTH-50
+source, <a href="https://github.com/semantique-team/moth-50/blob/main/MODEL_CARD.md"><code>MODEL_CARD.md</code></a>,
+<a href="https://github.com/semantique-team/moth-50/releases/tag/v0.9.8-e023-r1"><code>v0.9.8-e023-r1</code> release</a>
+and <a href="https://github.com/semantique-team/moth-50/blob/main/paper/main.pdf">preprint PDF</a></li>
+<li><a href="https://huggingface.co/semantique-team/moth-stt">huggingface.co/semantique-team/moth-stt</a> and
+<a href="https://semantique-team-moth-demo.static.hf.space">live demo</a> — Moth 0.8.1 weights and browser app</li>
+<li><a href="https://huggingface.co/semantique-team/moth-50">huggingface.co/semantique-team/moth-50</a> and
+<a href="https://semantique-team-moth-50-demo.static.hf.space">live demo</a> — MOTH-50 weights and browser app</li>
+<li><a href="https://huggingface.co/datasets/semantique-team/moth-cs">huggingface.co/datasets/semantique-team/moth-cs</a> —
+recorded Italian–English code-switching dataset (CC-BY-4.0)</li>
+<li><a href="/models/moth/">Moth models page</a> — interactive specs, benchmarks and package comparison on
+this site</li>
+<li><a href="https://github.com/openai/whisper">OpenAI Whisper</a> (MIT) and
+<a href="https://github.com/snakers4/silero-vad">Silero VAD v5</a> (MIT) — pretrained encoder initializations
+and voice-activity guard</li>
+</ul>
+</section>
+      </div>
+
+      <nav class="article-nav" aria-label="More articles">
+        <a class="article-nav-link is-prev" href="/articles/building-ant-4b-and-ant-08b.html">
+          <span class="article-nav-label">Previous article</span>
+          <span class="article-nav-title">Building ANT‑4B and ANT‑08B</span>
+        </a>
+        <span class="article-nav-spacer" aria-hidden="true"></span>
+      </nav>
+    </main>
+
+    <dialog class="lightbox" id="figure-lightbox" aria-label="Enlarged figure">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button" aria-label="Close enlarged figure">Close</button>
+        <img class="lightbox-img" src="" alt="" />
+        <p class="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <footer class="site-footer page-shell article-footer">
+      <a class="footer-brand" href="/">semantique.</a>
+      <span>AI engineering lab</span>
+      <a class="footer-back" href="/articles/"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M12.75 8h-9.5M7.5 3.75 3.25 8l4.25 4.25" /></svg> Back to all articles</a>
+    </footer>
+  </body>
+</html>

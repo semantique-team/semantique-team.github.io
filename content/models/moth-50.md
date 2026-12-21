@@ -50,5 +50,5 @@ release is a NOTICE-only repackaging of 0.9.7: graph, LM, VAD, vocabulary and
 mel filters are the same bytes.
 
 On the repeated T-600 read it is 12.30 WER / 78.14 ETA, against 13.70 / 76.13
-for Moth 0.8.1 with the same E-034c LM. The evidence is still scripted read
+for E-005 + E-034c (`0.9.6-e034c`, the earlier MOTH-50 baseline). The evidence is still scripted read
 speech from known voices; the model card records the full boundary.
