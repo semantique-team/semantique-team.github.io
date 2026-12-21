@@ -2,7 +2,7 @@
 family: Moth
 family_slug: moth
 type: stt
-family_summary: Two Italian + English code-switching speech-to-text models built on Whisper encoders and CTC heads: Moth-20 (moth-stt 0.8.1) at 19.7 MB and MOTH-50 at 49.2 MB. Both run on CPU and in a browser tab, keeping audio local.
+family_summary: Two Italian + English code-switching speech-to-text models built on Whisper encoders and CTC heads: Moth-20 (0.8.1) at 19.7 MB and MOTH-50 at 49.2 MB. Both run on CPU and in a browser tab, keeping audio local.
 name: Moth-20
 slug: moth
 parameters_exact: 11,575,169
@@ -11,15 +11,15 @@ tagline: Italian speech, English terms, one small package
 summary: Moth is a CTC speech-to-text model for the way Italians actually talk: Italian sentences with English words and phrases inside them. It is built on a Whisper-tiny encoder, ships as a 19.7 MB package, and transcribes in the browser through ONNX Runtime Web.
 backbone: Whisper-tiny encoder + 2 blocks
 parameters: 11.6M
-checkpoint: moth-stt-0.8.1
+checkpoint: moth-20-0.8.1
 licence: Apache-2.0
 status: Published 2026-11-12
-repo: https://github.com/semantique-team/moth-stt
-weights: https://huggingface.co/semantique-team/moth-stt
+repo: https://github.com/semantique-team/moth-20
+weights: https://huggingface.co/semantique-team/moth-20
 demo: https://semantique-team-moth-demo.static.hf.space
-card: https://huggingface.co/semantique-team/moth-stt
-paper: https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf
-paper_source: https://github.com/semantique-team/moth-stt/blob/main/paper/main.tex
+card: https://huggingface.co/semantique-team/moth-20
+paper: https://github.com/semantique-team/moth-20/blob/main/paper/main.pdf
+paper_source: https://github.com/semantique-team/moth-20/blob/main/paper/main.tex
 paper_title: "Moth-20: A 19.7 MB Italian–English Code-Switching Speech Recognizer Built on a Pretrained Whisper-Tiny Encoder"
 paper_author: Tancredi Bosi, Semantique
 paper_date: November 2026

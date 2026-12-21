@@ -1,7 +1,7 @@
 ---
 title: Building Moth-20 and MOTH-50
 subtitle: Two sub-50 MB code-switching speech models, and what actually moved the numbers.
-summary: The development log of Moth-20 (moth-stt 0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.
+summary: The development log of Moth-20 (0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail.
 date: 2026-12-21
 eyebrow: Notes from the lab
 ---
@@ -15,9 +15,9 @@ the exact granularity at which the switch happens.
 We built two open-source, encoder-only CTC models for that setting and kept every required
 runtime asset strictly local, running on CPU and inside a browser tab through ONNX Runtime Web:
 
-- **Moth-20** (`moth-stt` 0.8.1, shipped inside a 20 MB ceiling at **19.7 MB**) —
-  [github.com/semantique-team/moth-stt](https://github.com/semantique-team/moth-stt) ·
-  [weights](https://huggingface.co/semantique-team/moth-stt) ·
+- **Moth-20** (`0.8.1`, shipped inside a 20 MB ceiling at **19.7 MB**) —
+  [github.com/semantique-team/moth-20](https://github.com/semantique-team/moth-20) ·
+  [weights](https://huggingface.co/semantique-team/moth-20) ·
   [live demo](https://semantique-team-moth-demo.static.hf.space)
 - **MOTH-50** (`0.9.8-e023-r1`, under 50 MB at **49.2 MB**) —
   [github.com/semantique-team/moth-50](https://github.com/semantique-team/moth-50) ·
@@ -47,7 +47,7 @@ recovered **6.85 WER points on T-600** (`32.77% → 25.92%`, CI `[−7.94, −5.
 **8.77 points on T-S3** (`35.43% → 26.66%`, CI `[−11.13, −6.50]`) by stopping the beam from
 under-emitting.
 
-| Component | Moth-20 (`moth-stt` 0.8.1) | MOTH-50 (`0.9.8-e023-r1`) |
+| Component | Moth-20 (`0.8.1`) | MOTH-50 (`0.9.8-e023-r1`) |
 | --- | --- | --- |
 | Backbone + extra blocks | Whisper-tiny (4 blocks, width 384) + 2 blocks | Whisper-base (6 blocks, width 512) + 6 blocks |
 | Acoustic parameters | 11,575,169 (11.6 M) | 39,259,649 (39.3 M) |
@@ -166,7 +166,7 @@ accuracy and have a gigabyte to spare, use a larger model.
 
 ![Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47](/img/charts/08-moth-rare-terms.png)
 
-In the `moth-stt` line, the last release (**0.8.1**, published 2026-11-12 and frozen on
+In the `moth-20` line, the last release (**0.8.1**, published 2026-11-12 and frozen on
 2026-11-16) shipped **without changing a single acoustic weight**. Its `model.int8.onnx` is
 byte-identical to 0.8.0. Instead, experiment `E-031` rebuilt the 5.4 MB trigram LM from a frozen
 training-side corpus keeping all bigrams (trigrams still count ≥2) and repeating the 143
@@ -203,11 +203,11 @@ Moth-20's LM; `0.9.8-e023-r1` fixed the notice with byte-identical runtime asset
 Both model lines ended not because we ran out of ideas, but because pre-registered gates
 rejected the remaining ones:
 
-- **More data and bigger vocabularies (`moth-stt`)**: adding 200 h of English (`E-012`) improved
+- **More data and bigger vocabularies (`moth-20`)**: adding 200 h of English (`E-012`) improved
   FLEURS-EN by 5.4 points but made T-600 **5.16 points worse**; expanding BPE to 4,096 (`E-013`)
   hurt Italian (+1.9 WER) without lifting ETA; unpruned/larger LMs (`E-023`, `E-034`) saved
   ~0.6–0.65 pp on dev but blew past the 20 MB ceiling at **26.63 MB** and **26.4 MB**.
-- **Regularization, QAT and single-seed traps (`moth-stt`)**: intermediate CTC (`E-033`) gave
+- **Regularization, QAT and single-seed traps (`moth-20`)**: intermediate CTC (`E-033`) gave
   +0.0249 pp (noise), quantization-aware training (`E-029`) failed product gates, and a
   conservative distillation fine-tune (`E-036`) emitted the single token `"x"` on all 120 silence
   clips at seed 0. A four-seed follow-up (`E-040`) showed that the silence collapse was a seed
@@ -280,13 +280,13 @@ both static demos and full model cards are live below.
 
 ## Sources
 
-- [github.com/semantique-team/moth-stt](https://github.com/semantique-team/moth-stt) — Moth-20
-  (`0.8.1`) source, experiment log and [preprint PDF](https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf)
+- [github.com/semantique-team/moth-20](https://github.com/semantique-team/moth-20) — Moth-20
+  (`0.8.1`) source, experiment log and [preprint PDF](https://github.com/semantique-team/moth-20/blob/main/paper/main.pdf)
 - [github.com/semantique-team/moth-50](https://github.com/semantique-team/moth-50) — MOTH-50
   source, [`MODEL_CARD.md`](https://github.com/semantique-team/moth-50/blob/main/MODEL_CARD.md),
   [`v0.9.8-e023-r1` release](https://github.com/semantique-team/moth-50/releases/tag/v0.9.8-e023-r1)
   and [preprint PDF](https://github.com/semantique-team/moth-50/blob/main/paper/main.pdf)
-- [huggingface.co/semantique-team/moth-stt](https://huggingface.co/semantique-team/moth-stt) and
+- [huggingface.co/semantique-team/moth-20](https://huggingface.co/semantique-team/moth-20) and
   [live demo](https://semantique-team-moth-demo.static.hf.space) — Moth-20 (`0.8.1`) weights and browser app
 - [huggingface.co/semantique-team/moth-50](https://huggingface.co/semantique-team/moth-50) and
   [live demo](https://semantique-team-moth-50-demo.static.hf.space) — MOTH-50 weights and browser app

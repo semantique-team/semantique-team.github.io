@@ -6,10 +6,10 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c0d0b" />
-    <meta name="description" content="The development log of Moth-20 (moth-stt 0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
+    <meta name="description" content="The development log of Moth-20 (0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Building Moth-20 and MOTH-50" />
-    <meta property="og:description" content="The development log of Moth-20 (moth-stt 0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
+    <meta property="og:description" content="The development log of Moth-20 (0.8.1, 19.7 MB) and MOTH-50 (49.2 MB): how we built two Italian-English code-switching CTC recognizers for CPU and the browser, the 900/960 leakage audit, the negative results, and where small models still fail." />
     <meta property="og:site_name" content="Semantique" />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/articles/article.css" />
@@ -60,9 +60,9 @@ the exact granularity at which the switch happens.</p>
 <p>We built two open-source, encoder-only CTC models for that setting and kept every required
 runtime asset strictly local, running on CPU and inside a browser tab through ONNX Runtime Web:</p>
 <ul>
-<li><strong>Moth-20</strong> (<code>moth-stt</code> 0.8.1, shipped inside a 20 MB ceiling at <strong>19.7 MB</strong>) —
-<a href="https://github.com/semantique-team/moth-stt">github.com/semantique-team/moth-stt</a> ·
-<a href="https://huggingface.co/semantique-team/moth-stt">weights</a> ·
+<li><strong>Moth-20</strong> (<code>0.8.1</code>, shipped inside a 20 MB ceiling at <strong>19.7 MB</strong>) —
+<a href="https://github.com/semantique-team/moth-20">github.com/semantique-team/moth-20</a> ·
+<a href="https://huggingface.co/semantique-team/moth-20">weights</a> ·
 <a href="https://semantique-team-moth-demo.static.hf.space">live demo</a></li>
 <li><strong>MOTH-50</strong> (<code>0.9.8-e023-r1</code>, under 50 MB at <strong>49.2 MB</strong>) —
 <a href="https://github.com/semantique-team/moth-50">github.com/semantique-team/moth-50</a> ·
@@ -97,7 +97,7 @@ under-emitting.</p>
 <thead>
 <tr>
 <th>Component</th>
-<th>Moth-20 (<code>moth-stt</code> 0.8.1)</th>
+<th>Moth-20 (<code>0.8.1</code>)</th>
 <th>MOTH-50 (<code>0.9.8-e023-r1</code>)</th>
 </tr>
 </thead>
@@ -409,7 +409,7 @@ accuracy and have a gigabyte to spare, use a larger model.</p>
   </button>
   <figcaption>Rare English-term progression across Moth 0.7.0, 0.8.0 and 0.8.1: aligned ETA rising from 22.2% to 46.9% and utterances with rare terms present rising from 8/47 to 24/47</figcaption>
 </figure>
-<p>In the <code>moth-stt</code> line, the last release (<strong>0.8.1</strong>, published 2026-11-12 and frozen on
+<p>In the <code>moth-20</code> line, the last release (<strong>0.8.1</strong>, published 2026-11-12 and frozen on
 2026-11-16) shipped <strong>without changing a single acoustic weight</strong>. Its <code>model.int8.onnx</code> is
 byte-identical to 0.8.0. Instead, experiment <code>E-031</code> rebuilt the 5.4 MB trigram LM from a frozen
 training-side corpus keeping all bigrams (trigrams still count ≥2) and repeating the 143
@@ -446,11 +446,11 @@ Moth-20&#39;s LM; <code>0.9.8-e023-r1</code> fixed the notice with byte-identica
 <p>Both model lines ended not because we ran out of ideas, but because pre-registered gates
 rejected the remaining ones:</p>
 <ul>
-<li><strong>More data and bigger vocabularies (<code>moth-stt</code>)</strong>: adding 200 h of English (<code>E-012</code>) improved
+<li><strong>More data and bigger vocabularies (<code>moth-20</code>)</strong>: adding 200 h of English (<code>E-012</code>) improved
 FLEURS-EN by 5.4 points but made T-600 <strong>5.16 points worse</strong>; expanding BPE to 4,096 (<code>E-013</code>)
 hurt Italian (+1.9 WER) without lifting ETA; unpruned/larger LMs (<code>E-023</code>, <code>E-034</code>) saved
 ~0.6–0.65 pp on dev but blew past the 20 MB ceiling at <strong>26.63 MB</strong> and <strong>26.4 MB</strong>.</li>
-<li><strong>Regularization, QAT and single-seed traps (<code>moth-stt</code>)</strong>: intermediate CTC (<code>E-033</code>) gave
+<li><strong>Regularization, QAT and single-seed traps (<code>moth-20</code>)</strong>: intermediate CTC (<code>E-033</code>) gave
 +0.0249 pp (noise), quantization-aware training (<code>E-029</code>) failed product gates, and a
 conservative distillation fine-tune (<code>E-036</code>) emitted the single token <code>&quot;x&quot;</code> on all 120 silence
 clips at seed 0. A four-seed follow-up (<code>E-040</code>) showed that the silence collapse was a seed
@@ -518,13 +518,13 @@ budgets on one laptop. If you want to try them locally — with no audio leaving
 both static demos and full model cards are live below.</p>
 <section class="sources"><h2>Sources</h2>
 <ul>
-<li><a href="https://github.com/semantique-team/moth-stt">github.com/semantique-team/moth-stt</a> — Moth-20
-(<code>0.8.1</code>) source, experiment log and <a href="https://github.com/semantique-team/moth-stt/blob/main/paper/main.pdf">preprint PDF</a></li>
+<li><a href="https://github.com/semantique-team/moth-20">github.com/semantique-team/moth-20</a> — Moth-20
+(<code>0.8.1</code>) source, experiment log and <a href="https://github.com/semantique-team/moth-20/blob/main/paper/main.pdf">preprint PDF</a></li>
 <li><a href="https://github.com/semantique-team/moth-50">github.com/semantique-team/moth-50</a> — MOTH-50
 source, <a href="https://github.com/semantique-team/moth-50/blob/main/MODEL_CARD.md"><code>MODEL_CARD.md</code></a>,
 <a href="https://github.com/semantique-team/moth-50/releases/tag/v0.9.8-e023-r1"><code>v0.9.8-e023-r1</code> release</a>
 and <a href="https://github.com/semantique-team/moth-50/blob/main/paper/main.pdf">preprint PDF</a></li>
-<li><a href="https://huggingface.co/semantique-team/moth-stt">huggingface.co/semantique-team/moth-stt</a> and
+<li><a href="https://huggingface.co/semantique-team/moth-20">huggingface.co/semantique-team/moth-20</a> and
 <a href="https://semantique-team-moth-demo.static.hf.space">live demo</a> — Moth-20 (<code>0.8.1</code>) weights and browser app</li>
 <li><a href="https://huggingface.co/semantique-team/moth-50">huggingface.co/semantique-team/moth-50</a> and
 <a href="https://semantique-team-moth-50-demo.static.hf.space">live demo</a> — MOTH-50 weights and browser app</li>
